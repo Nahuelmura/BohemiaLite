@@ -18,6 +18,10 @@ public class Venta
    public Forma_pago Forma_pago { get; set; } // es la forma con el que el local cobra la
 
    public string? UsuarioID { get; set; }
+   public int? LocalID { get; set; }
+   public virtual Local? Local { get; set; }
+   public int? ClienteID { get; set; }
+   public virtual Cliente? Cliente { get; set; }
    public ICollection<DetalleVenta> DetalleVentas { get; set; }
 
 }

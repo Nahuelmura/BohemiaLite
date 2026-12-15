@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "bngBvA5zi7hhV/Ci9o1IsyLWs4kQCf3XlYPepjIuufL/dCBPuoqB3IfpVRf3bPydJ/iwoad3Dx+c2aRe3IeeWw==",
+  "dgSpecHash": "XcyNSbmDAgcvKvQDyEk47Yoisj3siS7AoTtUPfwN+FX51I6+QJKq/ORXnSb9KZjprcyW55r6PyBwsRSLtT6XzQ==",
   "success": true,
-  "projectFilePath": "C:\\Users\\crist\\OneDrive\\Escritorio\\BohemiaLite\\BohemiaLite\\ProyectoBohemia\\ProyectoBohemia.csproj",
+  "projectFilePath": "C:\\Users\\crist\\OneDrive\\Escritorio\\Proyectos\\BohemiaLite - antigraviti\\BohemiaLite\\ProyectoBohemia\\ProyectoBohemia.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\crist\\.nuget\\packages\\azure.core\\1.25.0\\azure.core.1.25.0.nupkg.sha512",
     "C:\\Users\\crist\\.nuget\\packages\\azure.identity\\1.7.0\\azure.identity.1.7.0.nupkg.sha512",

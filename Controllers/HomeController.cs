@@ -1,136 +1,104 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using ProyectoBohemia.Data;
 using ProyectoBohemia.Models;
+using ProyectoBohemia.Services;
 
 namespace ProyectoBohemia.Controllers;
 
 public class HomeController : Controller
 {
-            private readonly ApplicationDbContext _context;
-        private readonly UserManager<IdentityUser> _userManager;
-        private readonly RoleManager<IdentityRole> _rolManager;
+    private readonly ApplicationDbContext _context;
+    private readonly ITenantService _tenantService;
     private readonly ILogger<HomeController> _logger;
 
-   public HomeController(ILogger<HomeController> logger, ApplicationDbContext context, UserManager<IdentityUser> userManager, RoleManager<IdentityRole> rolManager)
+    public HomeController(
+        ILogger<HomeController> logger,
+        ApplicationDbContext context,
+        ITenantService tenantService)
     {
-         _logger = logger;
-            _context = context;
-            _userManager = userManager;
-            _rolManager = rolManager;
+        _logger = logger;
+        _context = context;
+        _tenantService = tenantService;
     }
 
-[Authorize]
+    [Authorize]
+    public async Task<IActionResult> Index()
+    {
+        ViewData["TituloHeader"] = !string.IsNullOrWhiteSpace(_tenantService.LocalNombre)
+            ? $"Bienvenido a {_tenantService.LocalNombre}"
+            : "Bienvenido a Bohemia";
 
-    public async Task<IActionResult> IndexAsync()
-    { ViewData["TituloHeader"] = "Bienvenido a Bohemia Vintage";  //declararacion de titulo por pestaña
-        await InicializarPermisosUsuario();
-        return View();
+        var hoy = DateTime.Today;
+        var inicioMes = new DateTime(hoy.Year, hoy.Month, 1);
+
+        var vm = new DashboardViewModel
+        {
+            EsSuperAdmin = _tenantService.EsSuperAdmin,
+            LocalNombre = _tenantService.LocalNombre
+        };
+
+        // Ventas del día y del mes (filtradas automáticamente por LocalID vía Global Query Filter)
+        var ventasMes = await _context.Ventas
+            .Where(v => v.Fecha_Venta >= inicioMes)
+            .Select(v => new { v.Fecha_Venta, v.Total })
+            .ToListAsync();
+
+        vm.VentasMesCantidad = ventasMes.Count;
+        vm.VentasMesTotal = ventasMes.Sum(v => v.Total);
+
+        var ventasHoy = ventasMes.Where(v => v.Fecha_Venta >= hoy).ToList();
+        vm.VentasHoyCantidad = ventasHoy.Count;
+        vm.VentasHoyTotal = ventasHoy.Sum(v => v.Total);
+
+        if (_tenantService.EsSuperAdmin)
+        {
+            vm.TotalLocalesActivos = await _context.Locales.CountAsync(l => l.Activo);
+            vm.TotalLocalesInactivos = await _context.Locales.CountAsync(l => !l.Activo);
+            vm.TotalEmpleadosActivos = await _context.Empleados
+                .CountAsync(e => e.Activo && e.Roll != Ocupacion.SuperAdmin);
+        }
+        else
+        {
+            var productosActivos = await _context.Productos
+                .Where(p => !p.Eliminado)
+                .Select(p => new
+                {
+                    p.ProductoID,
+                    p.Codigo,
+                    p.Descripcion,
+                    p.Observacion,
+                    p.Cantidad
+                })
+                .ToListAsync();
+
+            vm.TotalProductosActivos = productosActivos.Count;
+            vm.TotalUnidadesStock = productosActivos.Sum(p => p.Cantidad);
+            vm.TotalClientesActivos = await _context.Clientes.CountAsync(c => !c.Eliminado);
+
+            vm.ProductosBajoStock = productosActivos
+                .Where(p => p.Cantidad < 2)
+                .OrderBy(p => p.Cantidad)
+                .ThenBy(p => p.Codigo)
+                .Select(p => new ProductoBajoStockItem
+                {
+                    ProductoID = p.ProductoID,
+                    Codigo = string.IsNullOrWhiteSpace(p.Codigo) ? "-" : p.Codigo,
+                    Descripcion = p.Descripcion.ToString().Replace("_", " "),
+                    Observacion = p.Observacion,
+                    Cantidad = p.Cantidad
+                })
+                .ToList();
+        }
+
+        return View(vm);
     }
-
-
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
-
-
-
-   private async Task InicializarPermisosUsuario()
-{
-    _logger.LogInformation("Inicializando permisos de usuario...");
-
-    // Crear rol "ADMINISTRADOR" si no existe
-    if (!await _rolManager.RoleExistsAsync("ADMINISTRADOR"))
-    {
-        var roleResult = await _rolManager.CreateAsync(new IdentityRole("ADMINISTRADOR"));
-        if (!roleResult.Succeeded)
-        {
-            _logger.LogError("Error al crear el rol ADMINISTRADOR");
-        }
-    }
-
-    // Crear rol "Empleado" si no existe
-    if (!await _rolManager.RoleExistsAsync("Empleado"))
-    {
-        var roleResult = await _rolManager.CreateAsync(new IdentityRole("Empleado"));
-        if (!roleResult.Succeeded)
-        {
-            _logger.LogError("Error al crear el rol Empleado");
-        }
-    }
-
-    // Lista de administradores con sus contraseñas
-    var admins = new List<(string Email, string UserName, string Password)>
-    {
-        ("Bohemia@admin.com", "Bohemia@admin.com", "MarCorr8923"),
-        ("Mariano@admin.com", "Mariano@admin.com", "Nochepajaro2384"),
-        ("Emiliano3@admin.com", "Emiliano3@admin.com", "VientoCelular5647"),
-        
-    };
-
-    foreach (var (email, username, password) in admins)
-    {
-        var usuarioExistente = await _userManager.FindByEmailAsync(email);
-        if (usuarioExistente == null)
-        {
-            var user = new IdentityUser { UserName = username, Email = email };
-            var result = await _userManager.CreateAsync(user, password);
-            if (result.Succeeded)
-            {
-                var roleResult = await _userManager.AddToRoleAsync(user, "ADMINISTRADOR");
-                if (!roleResult.Succeeded)
-                {
-                    _logger.LogError($"Error al asignar el rol ADMINISTRADOR a {email}");
-                }
-            }
-            else
-            {
-                _logger.LogError($"Error al crear el usuario {email}");
-            }
-        }
-    }
 }
-
-
-        [HttpPost]
-        public async Task<JsonResult> GuardarUsuario(string username, string email, string password)
-        {
-            // Crear el usuario con los datos proporcionados
-            var user = new IdentityUser { UserName = username, Email = email };
-
-            // Ejecutar el método para crear el usuario
-            var result = await _userManager.CreateAsync(user, password);
-
-            // Si el usuario se crea correctamente, agregarlo al rol "Usuario_Registrado"
-            if (result.Succeeded)
-            {
-                var usuario = await _userManager.FindByEmailAsync(email);
-                if (usuario != null)
-                {
-                    await _userManager.AddToRoleAsync(usuario, "Empleado");
-                }
-            }
-
-            return Json(result.Succeeded);
-        }
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -1,30 +1,349 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model ProyectoBohemia.Models.DashboardViewModel
+@using ProyectoBohemia.Models
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Inicio";
+    var ar = new CultureInfo("es-AR");
+    bool esSuperAdmin = User.IsInRole(Roles.SuperAdmin);
+    bool esAdminLocal = User.IsInRole(Roles.AdminLocal);
 }
 
-<body class="fondo">
-    
+@section Styles {
+    <link rel="stylesheet" href="~/css/Home.css" asp-append-version="true" />
+}
 
-@* <h1 class="tituloCard" style="text-align: center;">Bienvenido a Bohemia Vintage</h1> *@
-<section class="home-cards">
-  <div class="card">
-    <a asp-controller="Productos" asp-action="Index" class="card">
-    <img src="/lib/img/Inventario.jpeg" alt="Imagen 1">
-    <div class="card-content">
-      <h3 class="tituloCard">Producto</h3>
-      <p class="Textobohemia">usted podra cargar los productos de la tienda: código, descripción, precios, cantidad y editarlos.</p>
-    </div>
-    </a>
-  </div>
+<div class="dashboard-wrapper">
 
-  <div class="card">
-    <a asp-controller="Venta" asp-action="Index" class="card">
-    <img src="/lib/img/Venta.jpeg" alt="Imagen 2">
-    <div class="card-content">
-      <h3 class="tituloCard">Realizar venta</h3>
-      <p class="Textobohemia"> usted podra Realizar Ventas detallar la cantidad y generar un registro</p>
+    @* ===== 1. ALERTA DE STOCK MENOR A 2 ===== *@
+    @if (!esSuperAdmin && Model.ProductosBajoStock.Any())
+    {
+        <div class="dashboard-stock-alert mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+                    <div>
+                        <div class="alert-title">
+                            Alerta de Stock Bajo: @Model.ProductosBajoStock.Count producto@(Model.ProductosBajoStock.Count == 1 ? "" : "s") con menos de 2 unidades
+                        </div>
+                        <small class="text-light opacity-75">
+                            Revisá el inventario para reponer los artículos sin stock o con última unidad.
+                        </small>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-light" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#detalleStockBajo"
+                            aria-expanded="false" aria-controls="detalleStockBajo">
+                        <i class="fas fa-list me-1"></i> Ver detalle
+                    </button>
+                    @if (esAdminLocal)
+                    {
+                        <a asp-controller="Productos" asp-action="Index" asp-route-filtroStock="critico" class="btn btn-sm btn-danger">
+                            <i class="fas fa-boxes-stacked me-1"></i> Ir a Productos
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <div class="collapse mt-3" id="detalleStockBajo">
+                <div class="table-responsive">
+                    <table class="table table-dark table-sm table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Descripción</th>
+                                <th>Observación</th>
+                                <th class="text-center">Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var prod in Model.ProductosBajoStock)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@prod.Codigo</td>
+                                    <td>@prod.Descripcion</td>
+                                    <td>@(string.IsNullOrWhiteSpace(prod.Observacion) ? "-" : prod.Observacion)</td>
+                                    <td class="text-center">
+                                        @if (prod.Cantidad <= 0)
+                                        {
+                                            <span class="badge bg-danger">Sin stock (0)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Última unidad (@prod.Cantidad)</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    @* ===== 2. RESULTADOS / KPIs ===== *@
+    <div class="row g-3 mb-4">
+        @if (esSuperAdmin)
+        {
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="dashboard-kpi-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="dashboard-kpi-label">Locales Activos</div>
+                            <div class="dashboard-kpi-value">@Model.TotalLocalesActivos</div>
+                            <div class="dashboard-kpi-sub">@Model.TotalLocalesInactivos inactivos</div>
+                        </div>
+                        <div class="dashboard-kpi-icon bg-success bg-opacity-25 text-success">
+                            <i class="fas fa-store"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="dashboard-kpi-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="dashboard-kpi-label">Personal Activo</div>
+                            <div class="dashboard-kpi-value">@Model.TotalEmpleadosActivos</div>
+                            <div class="dashboard-kpi-sub">Admins y empleados</div>
+                        </div>
+                        <div class="dashboard-kpi-icon bg-info bg-opacity-25 text-info">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="dashboard-kpi-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="dashboard-kpi-label">Ventas de Hoy (Global)</div>
+                            <div class="dashboard-kpi-value">@Model.VentasHoyTotal.ToString("C0", ar)</div>
+                            <div class="dashboard-kpi-sub">@Model.VentasHoyCantidad operaciones hoy</div>
+                        </div>
+                        <div class="dashboard-kpi-icon bg-warning bg-opacity-25 text-warning">
+                            <i class="fas fa-cash-register"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="dashboard-kpi-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="dashboard-kpi-label">Facturación del Mes</div>
+                            <div class="dashboard-kpi-value">@Model.VentasMesTotal.ToString("C0", ar)</div>
+                            <div class="dashboard-kpi-sub">@Model.VentasMesCantidad ventas este mes</div>
+                        </div>
+                        <div class="dashboard-kpi-icon bg-primary bg-opacity-25 text-primary">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="dashboard-kpi-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="dashboard-kpi-label">Ventas de Hoy</div>
+                            <div class="dashboard-kpi-value">@Model.VentasHoyTotal.ToString("C0", ar)</div>
+                            <div class="dashboard-kpi-sub">@Model.VentasHoyCantidad venta@(Model.VentasHoyCantidad == 1 ? "" : "s") registrada@(Model.VentasHoyCantidad == 1 ? "" : "s")</div>
+                        </div>
+                        <div class="dashboard-kpi-icon bg-success bg-opacity-25 text-success">
+                            <i class="fas fa-cash-register"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="dashboard-kpi-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="dashboard-kpi-label">Facturación del Mes</div>
+                            <div class="dashboard-kpi-value">@Model.VentasMesTotal.ToString("C0", ar)</div>
+                            <div class="dashboard-kpi-sub">@Model.VentasMesCantidad venta@(Model.VentasMesCantidad == 1 ? "" : "s") en el mes</div>
+                        </div>
+                        <div class="dashboard-kpi-icon bg-primary bg-opacity-25 text-primary">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="dashboard-kpi-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="dashboard-kpi-label">Inventario Activo</div>
+                            <div class="dashboard-kpi-value">@Model.TotalProductosActivos</div>
+                            <div class="dashboard-kpi-sub">@Model.TotalUnidadesStock unidades • @Model.TotalClientesActivos clientes</div>
+                        </div>
+                        <div class="dashboard-kpi-icon bg-info bg-opacity-25 text-info">
+                            <i class="fas fa-boxes-stacked"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="dashboard-kpi-card @(Model.ProductosBajoStock.Any() ? "kpi-danger" : "")">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="dashboard-kpi-label">Stock Crítico (&lt; 2)</div>
+                            <div class="dashboard-kpi-value @(Model.ProductosBajoStock.Any() ? "text-danger" : "text-success")">
+                                @Model.ProductosBajoStock.Count
+                            </div>
+                            <div class="dashboard-kpi-sub">
+                                @(Model.ProductosBajoStock.Any() ? "Requieren reposición" : "Stock saludable")
+                            </div>
+                        </div>
+                        <div class="dashboard-kpi-icon @(Model.ProductosBajoStock.Any() ? "bg-danger bg-opacity-25 text-danger" : "bg-success bg-opacity-25 text-success")">
+                            <i class="fas @(Model.ProductosBajoStock.Any() ? "fa-triangle-exclamation" : "fa-circle-check")"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
     </div>
-    </a>
-  </div>
-</section>
-</body>
+
+    @* ===== 3. ACCESOS RÁPIDOS ===== *@
+    <div class="dashboard-section-title">
+        <i class="fas fa-th-large text-warning"></i> Accesos Rápidos
+    </div>
+
+    <div class="row g-4">
+        @if (esSuperAdmin)
+        {
+            <div class="col-12 col-md-6">
+                <a asp-controller="Locales" asp-action="Index" class="dashboard-access-card">
+                    <div class="dashboard-access-media">
+                        <i class="fas fa-store dashboard-access-icon-hero text-warning"></i>
+                    </div>
+                    <div class="dashboard-access-body">
+                        <div>
+                            <div class="dashboard-access-title">Gestión de Locales</div>
+                            <p class="dashboard-access-desc">Creá nuevos locales, editá sus datos, activalos o suspendelos desde un solo lugar.</p>
+                        </div>
+                        <span class="dashboard-access-cta">Administrar locales <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <a asp-controller="Usuarios" asp-action="Index" class="dashboard-access-card">
+                    <div class="dashboard-access-media">
+                        <i class="fas fa-users-cog dashboard-access-icon-hero text-info"></i>
+                    </div>
+                    <div class="dashboard-access-body">
+                        <div>
+                            <div class="dashboard-access-title">Usuarios y Empleados</div>
+                            <p class="dashboard-access-desc">Creá cuentas de administradores de tienda y empleados asignados a cada local.</p>
+                        </div>
+                        <span class="dashboard-access-cta">Gestionar usuarios <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <a asp-controller="Venta" asp-action="Index" class="dashboard-access-card">
+                    <div class="dashboard-access-media">
+                        <img src="/lib/img/Venta.jpeg" alt="Realizar Venta">
+                    </div>
+                    <div class="dashboard-access-body">
+                        <div>
+                            <div class="dashboard-access-title">Realizar Venta</div>
+                            <p class="dashboard-access-desc">Registrá ventas, aplicá descuentos o formas de pago y asociá clientes con cuenta corriente.</p>
+                        </div>
+                        <span class="dashboard-access-cta">Ir a Ventas <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                </a>
+            </div>
+
+            @if (esAdminLocal)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a asp-controller="Productos" asp-action="Index" class="dashboard-access-card">
+                        <div class="dashboard-access-media">
+                            <img src="/lib/img/Inventario.jpeg" alt="Productos">
+                        </div>
+                        <div class="dashboard-access-body">
+                            <div>
+                                <div class="dashboard-access-title">Productos e Inventario</div>
+                                <p class="dashboard-access-desc">Cargá productos con código, precios de costo/venta, stock actual y editá el catálogo.</p>
+                            </div>
+                            <span class="dashboard-access-cta">Ir a Productos <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a asp-controller="Clientes" asp-action="Index" class="dashboard-access-card">
+                        <div class="dashboard-access-media">
+                            <i class="fas fa-address-book dashboard-access-icon-hero text-info"></i>
+                        </div>
+                        <div class="dashboard-access-body">
+                            <div>
+                                <div class="dashboard-access-title">Clientes y Cuentas Corrientes</div>
+                                <p class="dashboard-access-desc">Administrá clientes, consultá sus compras, saldos pendientes y registrá pagos.</p>
+                            </div>
+                            <span class="dashboard-access-cta">Ir a Clientes <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a asp-controller="Informe" asp-action="Index" class="dashboard-access-card">
+                        <div class="dashboard-access-media">
+                            <i class="fas fa-file-invoice-dollar dashboard-access-icon-hero text-success"></i>
+                        </div>
+                        <div class="dashboard-access-body">
+                            <div>
+                                <div class="dashboard-access-title">Informe de Ventas</div>
+                                <p class="dashboard-access-desc">Consultá el historial de ventas por fecha, ganancias obtenidas y exportá reportes en PDF.</p>
+                            </div>
+                            <span class="dashboard-access-cta">Ver Informes <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a asp-controller="Informe" asp-action="IndexPro" class="dashboard-access-card">
+                        <div class="dashboard-access-media">
+                            <i class="fas fa-trophy dashboard-access-icon-hero text-warning"></i>
+                        </div>
+                        <div class="dashboard-access-body">
+                            <div>
+                                <div class="dashboard-access-title">Informe Top Productos</div>
+                                <p class="dashboard-access-desc">Descubrí qué artículos se venden más y cuáles tienen menos rotación en tu local.</p>
+                            </div>
+                            <span class="dashboard-access-cta">Ver Top <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a asp-controller="Usuarios" asp-action="Index" class="dashboard-access-card">
+                        <div class="dashboard-access-media">
+                            <i class="fas fa-user-tie dashboard-access-icon-hero text-light"></i>
+                        </div>
+                        <div class="dashboard-access-body">
+                            <div>
+                                <div class="dashboard-access-title">Empleados del Local</div>
+                                <p class="dashboard-access-desc">Creá cuentas para tus vendedores, asigná roles y activá o desactivá accesos.</p>
+                            </div>
+                            <span class="dashboard-access-cta">Gestionar Empleados <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+            }
+        }
+    </div>
+</div>

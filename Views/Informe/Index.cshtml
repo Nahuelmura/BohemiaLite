@@ -1,4 +1,8 @@
-<body class="Fondo_informe">
+@section Styles {
+    <link rel="stylesheet" href="~/css/Informes.css" asp-append-version="true" />
+}
+
+<div class="Fondo_informe">
   
 
 
@@ -67,7 +71,6 @@ Filtra las ventas por Fecha Desde y Fecha Hasta, y obtendrás el total de las ve
   </table>
 </div>
 
-  </body>
 <script>
 
 
@@ -91,7 +94,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }, delayOutside);
   });
 </script>
+</div>
 
 @section Scripts {
-  <script src="~/js/Informe.1.0.0.js"></script>
+  <script src="~/js/Informe.1.0.0.js" asp-append-version="true"></script>
 }

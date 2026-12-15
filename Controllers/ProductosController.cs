@@ -19,8 +19,9 @@ public class ProductosController : Controller
         _context = context;
     }
 [Authorize(Roles = "ADMINISTRADOR")]
-    public IActionResult Index(string codigo)
+    public IActionResult Index(string codigo, string? filtroStock = null)
     {
+        ViewBag.FiltroStockInicial = filtroStock ?? "";
 
 
  ViewData["TituloHeader"] = "PRODUCTOS";  //declararacion de titulo por pestaña
@@ -70,7 +71,7 @@ public class ProductosController : Controller
     }
 
 
-public JsonResult ListadoProducto(int productoID, string codigo,string observacion)
+public JsonResult ListadoProducto(int productoID, string codigo, string observacion, string? filtroStock = null)
 {
     var productos = _context.Productos.AsQueryable();
 
@@ -81,14 +82,32 @@ public JsonResult ListadoProducto(int productoID, string codigo,string observaci
 
     if (!string.IsNullOrEmpty(codigo))
     {
-        productos = productos.Where(p => p.Codigo.StartsWith(codigo));
+        productos = productos.Where(p => p.Codigo != null && p.Codigo.StartsWith(codigo));
     }
 
+    if (!string.IsNullOrEmpty(observacion))
+    {
+        productos = productos.Where(p => p.Observacion != null && EF.Functions.Like(p.Observacion, observacion + "%"));
+    }
 
- if (!string.IsNullOrEmpty(observacion))
-{
-    productos = productos.Where(p => EF.Functions.Like(p.Observacion, observacion + "%"));
-} // de esta forma no rompe sqlite
+    if (!string.IsNullOrEmpty(filtroStock))
+    {
+        switch (filtroStock)
+        {
+            case "sin_stock":
+                productos = productos.Where(p => !p.Eliminado && p.Cantidad <= 0);
+                break;
+            case "critico":
+                productos = productos.Where(p => !p.Eliminado && p.Cantidad < 2);
+                break;
+            case "bajo":
+                productos = productos.Where(p => !p.Eliminado && p.Cantidad <= 5);
+                break;
+            case "disponible":
+                productos = productos.Where(p => !p.Eliminado && p.Cantidad >= 2);
+                break;
+        }
+    }
 
     
     int totalProductosRegistrados = productos.Count();

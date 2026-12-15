@@ -1,5 +1,17 @@
 window.onload = ListadoDetalleVenta();
 
+// Toggle del dropdown de clientes para Cuenta Corriente
+function toggleClienteDropdown() {
+    let checked = document.getElementById('esCuentaCorriente').checked;
+    let div = document.getElementById('divClienteSelect');
+    if (checked) {
+        div.style.display = 'block';
+    } else {
+        div.style.display = 'none';
+        $('#ClienteSelect').val('0'); // Resetear selección
+    }
+}
+
 
 $(document).ready(function () {
     $("#buscarventa, #fechabuscarventa, #descripcionbuscarventa").on("keyup change", function () {
@@ -16,7 +28,7 @@ function ListadoDetalleVenta() {
     $.ajax(
         {
 
-            url: '../../Venta/ListadoDetalleVenta',
+            url: '/Venta/ListadoDetalleVenta',
             data: { codigo: codigobuscarVenta, fecha: fechabuscarventa, Descripcionbuscarventa: descripcionbuscarventa || "0" },
             type: 'POST',
             dataType: 'json',
@@ -208,7 +220,7 @@ $(document).ready(function () {
 
         if (codigo.trim() !== "") {
             $.ajax({
-                url: '../../Venta/ObtenerProductoInfo',
+                url: '/Venta/ObtenerProductoInfo',
                 type: 'GET',
                 dataType: 'json',
                 data: { codigoProducto: codigo },
@@ -246,7 +258,7 @@ $(document).ready(function () {
 
         if (texto.trim() !== "") {
             $.ajax({
-                url: '../../Venta/BuscarPorObservacion',
+                url: '/Venta/BuscarPorObservacion',
                 type: 'GET',
                 data: { texto },
                 success: function (response) {
@@ -288,7 +300,7 @@ $(document).ready(function () {
 
         // Llamar a método que trae datos del producto por ID
         $.ajax({
-            url: '../../Venta/ObtenerProductoPorID',
+            url: '/Venta/ObtenerProductoPorID',
             type: 'GET',
             data: { id: productoID },
             success: function (response) {
@@ -421,16 +433,30 @@ function GuardarVenta() {
     let total = detallesVenta.reduce((sum, prod) => sum + parseFloat(prod.totalConDescuento), 0);
     let usuarioID = $("#UserId").val().trim(); // Asegura que no esté vacío
     let formaPagoSeleccionada = $("#Forma_pago").val(); // 
+    let esCuentaCorriente = $("#esCuentaCorriente").is(":checked");
+    let clienteId = esCuentaCorriente ? ($("#ClienteSelect").val() || "0") : "0";
+
+    // Validar que se seleccionó un cliente si es cuenta corriente
+    if (esCuentaCorriente && (clienteId === "0" || clienteId === "")) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Cliente requerido',
+            text: 'Seleccioná un cliente para la cuenta corriente.',
+            confirmButtonText: 'Entendido'
+        });
+        return;
+    }
+
     if (!usuarioID) {
         alert("Error: Usuario no identificado.");
         return;
     }
 
     $.ajax({
-        url: '../../Venta/GuardarVenta',
+        url: '/Venta/GuardarVenta',
         type: 'POST',
         dataType: 'json',
-        data: { fecha_venta: fecha_venta, total: total, usuarioID: usuarioID, Forma_pago: formaPagoSeleccionada, },
+        data: { fecha_venta: fecha_venta, total: total, usuarioID: usuarioID, Forma_pago: formaPagoSeleccionada, clienteId: clienteId },
         success: function (response) {
             if (response.success) {
                 let ventaId = response.ventaId;
@@ -459,7 +485,7 @@ function GuardarDetallesVenta(ventaId) {
     }
     detallesVenta.forEach(producto => {
         $.ajax({
-            url: '../../Venta/GuardarDetalleVenta',
+            url: '/Venta/GuardarDetalleVenta',
             type: 'POST',
             dataType: 'json',
             data: {

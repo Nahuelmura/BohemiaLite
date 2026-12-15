@@ -104,7 +104,18 @@ var selectListItemsFormaPago = enumValuesFormaPago
 
 ViewBag.Forma_pago = selectListItemsFormaPago;
 
-
+// Cargar lista de clientes para dropdown
+var clientes = _context.Clientes.Include(c => c.Persona).Where(c => !c.Eliminado).ToList();
+var selectListClientes = new List<SelectListItem>
+{
+    new SelectListItem { Value = "0", Text = "-Sin Cliente-" }
+};
+selectListClientes.AddRange(clientes.Select(c => new SelectListItem
+{
+    Value = c.ClienteID.ToString(),
+    Text = $"{c.Persona.Nombre} {c.Persona.Apellido}"
+}));
+ViewBag.Clientes = selectListClientes;
 
 
         return View();
@@ -276,7 +287,7 @@ public JsonResult ObtenerProductoPorID(int id)
 }
 
     [HttpPost]
-  public JsonResult GuardarVenta(DateTime? fecha_venta, decimal total, string usuarioID, Forma_pago Forma_pago)
+  public JsonResult GuardarVenta(DateTime? fecha_venta, decimal total, string usuarioID, Forma_pago Forma_pago, int? clienteId)
 {
     try
     {
@@ -293,8 +304,8 @@ public JsonResult ObtenerProductoPorID(int id)
 
         DateTime fechaVenta = fecha_venta ?? DateTime.Now;
 
-  
-
+        // Si clienteId es 0 o null, no asociar cliente
+        int? clienteIdFinal = (clienteId.HasValue && clienteId.Value > 0) ? clienteId : null;
 
         var venta = new Venta
         {
@@ -302,10 +313,29 @@ public JsonResult ObtenerProductoPorID(int id)
             Total = total,
             UsuarioID = usuario.Email, // Guardar el email del usuario en UsuarioID
             Forma_pago = Forma_pago,
+            ClienteID = clienteIdFinal,
         };
 
         _context.Ventas.Add(venta);
         _context.SaveChanges(); // Guardamos para obtener el ID de la nueva venta
+
+        // Si se asoció un cliente, crear CuentaCorriente si no existe
+        if (clienteIdFinal.HasValue)
+        {
+            var cuentaExistente = _context.CuentasCorrientes
+                .FirstOrDefault(cc => cc.ClienteID == clienteIdFinal.Value);
+
+            if (cuentaExistente == null)
+            {
+                var nuevaCuenta = new CuentaCorriente
+                {
+                    ClienteID = clienteIdFinal.Value,
+                    FechaCreacion = DateTime.Now
+                };
+                _context.CuentasCorrientes.Add(nuevaCuenta);
+                _context.SaveChanges();
+            }
+        }
 
         return Json(new { success = true, ventaId = venta.VentaID });
     }

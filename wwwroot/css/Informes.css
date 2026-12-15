@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Módulo: Informes (Views/Informe/Index.cshtml e IndexPro.cshtml)
+   ========================================================================== */
+
+.Fondo_informe {
+    background-color: var(--bg-body);
+}
+
+.contenedor-filtro {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    width: 100%;
+    margin-bottom: 1.25rem;
+}
+
+@media (max-width: 768px) {
+    .contenedor-filtro .row {
+        flex-direction: column;
+    }
+
+    .contenedor-filtro .col-md-3 {
+        width: 100%;
+        margin-bottom: 0.75rem;
+    }
+}

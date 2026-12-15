@@ -1,6 +1,10 @@
 
 
-<body class="Fondo_Producto">
+@section Styles {
+    <link rel="stylesheet" href="~/css/Productos.css" asp-append-version="true" />
+}
+
+<div class="Fondo_Producto">
  
   <!--Alerta fuera del modal -->
   <div class="toast align-items-center text-bg-dark border-0" id="myToastOutside" role="alert" aria-live="assertive"
@@ -60,17 +64,24 @@
         </div>
 
         <!-- Tercera fila -->
-        <div class="row align-items-center mt-4">
-            <div class="col-md-4 mb-2 mb-md-0">
-               
+        <div class="row align-items-center mt-4 g-2">
+            <div class="col-md-3">
                 <input class="inputbusqueda form-control" type="text" id="txtBuscarCodigo" placeholder="Buscar por Código" />
             </div>
-            <div class="col-md-4 mb-2 mb-md-0">
-           
-                <input class="inputbusqueda form-control" type="text" id="txtBuscarDescripcion" placeholder="Buscar por Descripción" />
+            <div class="col-md-3">
+                <input class="inputbusqueda form-control" type="text" id="txtBuscarDescripcion" placeholder="Buscar por Observación" />
             </div>
-            <div class="col-md-4 text-center text-md-start">
-                <button type="submit" class="btn btn-outline-dark w-100 w-md-auto" onclick="GuardarProducto()">Guardar Producto</button>
+            <div class="col-md-3">
+                <select id="filtroStock" class="form-select" data-inicial="@ViewBag.FiltroStockInicial">
+                    <option value="">Stock: Todos</option>
+                    <option value="critico">Stock crítico (&lt; 2)</option>
+                    <option value="sin_stock">Sin stock (0)</option>
+                    <option value="bajo">Stock bajo (≤ 5)</option>
+                    <option value="disponible">Con stock (≥ 2)</option>
+                </select>
+            </div>
+            <div class="col-md-3 text-center text-md-start">
+                <button type="submit" class="btn btn-outline-dark w-100" onclick="GuardarProducto()">Guardar Producto</button>
             </div>
         </div>
     </div>
@@ -136,7 +147,7 @@
     <div class="container mt-3">
         
         <div class="table-responsive">
-            <table class="table table-hover table-sm table-dark">
+            <table class="table table-hover table-sm table-dark tabla-productos">
                 <thead>
                     <tr>
                         <th class="Textobohemia">Código Producto</th>
@@ -156,17 +167,7 @@
         </div>
     </div>
 </div>
-</body>
-  <script>
-
-
-
-
-
-  </script>
 
 @section Scripts {
-    
-    <script src="~/js/Producto.js"></script>
-
+    <script src="~/js/Producto.js" asp-append-version="true"></script>
 }

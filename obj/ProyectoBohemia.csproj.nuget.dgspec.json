@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\crist\\OneDrive\\Escritorio\\BohemiaLite\\BohemiaLite\\ProyectoBohemia\\ProyectoBohemia.csproj": {}
+    "C:\\Users\\crist\\OneDrive\\Escritorio\\Proyectos\\BohemiaLite - antigraviti\\BohemiaLite\\ProyectoBohemia\\ProyectoBohemia.csproj": {}
   },
   "projects": {
-    "C:\\Users\\crist\\OneDrive\\Escritorio\\BohemiaLite\\BohemiaLite\\ProyectoBohemia\\ProyectoBohemia.csproj": {
+    "C:\\Users\\crist\\OneDrive\\Escritorio\\Proyectos\\BohemiaLite - antigraviti\\BohemiaLite\\ProyectoBohemia\\ProyectoBohemia.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\crist\\OneDrive\\Escritorio\\BohemiaLite\\BohemiaLite\\ProyectoBohemia\\ProyectoBohemia.csproj",
+        "projectUniqueName": "C:\\Users\\crist\\OneDrive\\Escritorio\\Proyectos\\BohemiaLite - antigraviti\\BohemiaLite\\ProyectoBohemia\\ProyectoBohemia.csproj",
         "projectName": "ProyectoBohemia",
-        "projectPath": "C:\\Users\\crist\\OneDrive\\Escritorio\\BohemiaLite\\BohemiaLite\\ProyectoBohemia\\ProyectoBohemia.csproj",
+        "projectPath": "C:\\Users\\crist\\OneDrive\\Escritorio\\Proyectos\\BohemiaLite - antigraviti\\BohemiaLite\\ProyectoBohemia\\ProyectoBohemia.csproj",
         "packagesPath": "C:\\Users\\crist\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\crist\\OneDrive\\Escritorio\\BohemiaLite\\BohemiaLite\\ProyectoBohemia\\obj\\",
+        "outputPath": "C:\\Users\\crist\\OneDrive\\Escritorio\\Proyectos\\BohemiaLite - antigraviti\\BohemiaLite\\ProyectoBohemia\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\crist\\AppData\\Roaming\\NuGet\\NuGet.Config"

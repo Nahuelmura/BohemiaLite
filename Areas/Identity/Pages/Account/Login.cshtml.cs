@@ -13,18 +13,29 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using ProyectoBohemia.Data;
+using ProyectoBohemia.Models;
 
 namespace ProyectoBohemia.Areas.Identity.Pages.Account
 {
     public class LoginModel : PageModel
     {
         private readonly SignInManager<IdentityUser> _signInManager;
+        private readonly UserManager<IdentityUser> _userManager;
+        private readonly ApplicationDbContext _context;
         private readonly ILogger<LoginModel> _logger;
 
-        public LoginModel(SignInManager<IdentityUser> signInManager, ILogger<LoginModel> logger)
+        public LoginModel(
+            SignInManager<IdentityUser> signInManager,
+            UserManager<IdentityUser> userManager,
+            ApplicationDbContext context,
+            ILogger<LoginModel> logger)
         {
             _signInManager = signInManager;
+            _userManager = userManager;
+            _context = context;
             _logger = logger;
         }
 
@@ -109,6 +120,21 @@ namespace ProyectoBohemia.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
+                var user = await _userManager.FindByEmailAsync(Input.Email);
+                if (user != null && !await _userManager.IsInRoleAsync(user, Roles.SuperAdmin))
+                {
+                    var empleado = await _context.Empleados
+                        .IgnoreQueryFilters()
+                        .Include(e => e.Local)
+                        .FirstOrDefaultAsync(e => e.IdentityUserId == user.Id);
+
+                    if (empleado != null && (!empleado.Activo || (empleado.Local != null && !empleado.Local.Activo)))
+                    {
+                        ModelState.AddModelError(string.Empty, "Tu cuenta o tu local se encuentra desactivado. Contactá al administrador.");
+                        return Page();
+                    }
+                }
+
                 // This doesn't count login failures towards account lockout
                 // To enable password failures to trigger account lockout, set lockoutOnFailure: true
                 var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);

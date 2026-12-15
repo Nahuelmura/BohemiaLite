@@ -1,77 +1,272 @@
-<h1>Lista de clientes</h1>
+@{
+    ViewData["Title"] = "Clientes";
+}
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/Clientes.css" asp-append-version="true" />
+}
 
-<table class="table mt-3">
-    <thead>
-        <tr>
-            <th>Nombre</th>
-            <th>Apellido</th>
-            <th>Localidad</th>
-            <th>Domicilio</th>
-            <th>DNI</th>
-            <th>Telefono</th>
-            <th>Mail</th>
-            <th>Editar</th>
-            <th>Eliminar</th>
-        </tr>
-    </thead>
-    <tbody id="detalleVentaTabla"></tbody>
-</table>
-
-
-<!-- Button trigger modal -->
-<button  type="button" class="btn-flotante" data-bs-toggle="modal" data-bs-target="#DetalleModal">
-   <i class="fa-solid fa-plus"></i>
-</button>
-
-<!-- Modal -->
-<div class="modal fade" id="DetalleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-xl">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Agregar Clientes</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-
-    <div class="modal-body">
-    <input type="hidden" id="ProductoID" value="0">
-    <input type="hidden" id="VentaID" value="0">
-
-    <!-- Primera fila: 3 inputs juntos -->
+<div class="mb-3">
     <div class="row">
-        <div class="col-md-4">
-            <label class="form-label">Nombre</label>
-            <input type="text" class="form-control" id="CodigoProducto" placeholder="Nombre">
-        </div>
-        <div class="col-md-4">
-            <label class="form-label">Apellido</label>
-            <input type="text" class="form-control" id="descripcion" placeholder="Apellido">
-        </div>
-        <div class="col-md-4">
-            <label class="form-label">Localidad</label>
-            <input type="text" class="form-control" id="stockdisponible" placeholder="Localidad">
+        <div class="col-md-6">
+            <input type="text" class="form-control" id="buscarCliente" placeholder="Buscar por nombre o apellido...">
         </div>
     </div>
-
-    <!-- Segunda fila: 2 inputs abajo -->
-    <div class="row mt-3">
-        <div class="col-md-6">
-            <label class="form-label">Domicilio</label>
-            <input type="text" class="form-control" id="cantidad" placeholder="Domicilio">
-        </div>
-        <div class="col-md-6">
-            <label class="form-label">DNI</label>
-            <input type="text" class="form-control" id="precioUnitario" placeholder="DNI">
-        </div>
-        <div class="col-md-6">
-            <label class="form-label">Telefono</label>
-            <input type="text" class="form-control" id="precioUnitario" placeholder="Telefono">
-        </div>
-        </div>
-            <div class="col-md-6">
-            <label class="form-label">Mail</label>
-            <input type="text" class="form-control" id="precioUnitario" placeholder="Mail">
-        </div>
-
 </div>
+
+<!-- Grid de Cards de Clientes -->
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-1" id="contenedorClientes">
+</div>
+
+<!-- Botón flotante para agregar -->
+<button type="button" class="btn-flotante" data-bs-toggle="modal" data-bs-target="#ClienteModal" onclick="limpiarFormCliente()">
+    <i class="fa-solid fa-plus"></i>
+</button>
+
+<!-- Modal Crear/Editar Cliente -->
+<div class="modal fade" id="ClienteModal" tabindex="-1" aria-labelledby="clienteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title Textobohemia" id="clienteModalLabel">Agregar Cliente</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="ClienteID" value="0">
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="clienteNombre" placeholder="Nombre">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Apellido</label>
+                        <input type="text" class="form-control" id="clienteApellido" placeholder="Apellido">
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Localidad</label>
+                        <input type="text" class="form-control" id="clienteLocalidad" placeholder="Localidad">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Domicilio</label>
+                        <input type="text" class="form-control" id="clienteDomicilio" placeholder="Domicilio">
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Teléfono</label>
+                        <input type="text" class="form-control" id="clienteTelefono" placeholder="Teléfono">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">DNI / CUIL</label>
+                        <input type="text" class="form-control" id="clienteDni" placeholder="DNI / CUIL">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Email</label>
+                        <input type="text" class="form-control" id="clienteEmail" placeholder="Email">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-outline-success" onclick="guardarCliente()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Cargar listado al inicio
+    $(document).ready(function () {
+        listarClientes();
+
+        $("#buscarCliente").on("keyup", function () {
+            listarClientes();
+        });
+    });
+
+    function listarClientes() {
+        let nombre = $("#buscarCliente").val();
+
+        $.ajax({
+            url: '/Clientes/ListadoClientes',
+            type: 'GET',
+            dataType: 'json',
+            data: { nombre: nombre },
+            success: function (response) {
+                if (response.success) {
+                    let html = '';
+                    if (!response.clientes || response.clientes.length === 0) {
+                        html = '<div class="col-12 text-center text-white-50 my-5"><h5>No se encontraron clientes</h5></div>';
+                    } else {
+                        response.clientes.forEach(function (c) {
+                            let saldoBadge = c.saldo > 0
+                                ? `<span class="badge bg-danger fs-6">$ ${c.saldo.toFixed(2)} (Deuda)</span>`
+                                : `<span class="badge bg-success fs-6">Al día ($ 0.00)</span>`;
+
+                            let cardBorder = c.saldo > 0 ? 'border-danger' : 'border-secondary';
+
+                            html += `
+                                <div class="col">
+                                    <div class="card h-100 bg-dark text-white border ${cardBorder} shadow-sm">
+                                        <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-bottom border-secondary">
+                                            <h5 class="card-title mb-0 Textobohemia text-warning">
+                                                <i class="fa-solid fa-user me-2"></i>${c.nombre || ''} ${c.apellido || ''}
+                                            </h5>
+                                            <div>${saldoBadge}</div>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="card-text mb-1">
+                                                <strong><i class="fa-solid fa-id-card text-info me-2"></i>DNI/CUIL:</strong> ${c.dni_cuil || 'No registrado'}
+                                            </p>
+                                            <p class="card-text mb-1">
+                                                <strong><i class="fa-solid fa-phone text-success me-2"></i>Teléfono:</strong> ${c.telefono || 'No registrado'}
+                                            </p>
+                                            <p class="card-text mb-1">
+                                                <strong><i class="fa-solid fa-location-dot text-warning me-2"></i>Localidad:</strong> ${c.localidad || 'No registrada'}
+                                            </p>
+                                            ${c.domicilio ? `<p class="card-text mb-1"><strong><i class="fa-solid fa-house text-secondary me-2"></i>Domicilio:</strong> ${c.domicilio}</p>` : ''}
+                                            ${c.email ? `<p class="card-text mb-1"><strong><i class="fa-solid fa-envelope text-primary me-2"></i>Email:</strong> ${c.email}</p>` : ''}
+                                        </div>
+                                        <div class="card-footer bg-transparent border-top border-secondary d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <button class="btn btn-sm btn-outline-primary me-1" onclick="editarCliente(${c.clienteID})" title="Editar">
+                                                    <i class="fa-solid fa-pen"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="eliminarCliente(${c.clienteID})" title="Eliminar">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </div>
+                                            <a href="/Clientes/CuentaCorriente?clienteId=${c.clienteID}" class="btn btn-sm btn-warning fw-bold text-dark" title="Cuenta Corriente">
+                                                <i class="fa-solid fa-file-invoice-dollar me-1"></i> Cuenta Corriente
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                    $("#contenedorClientes").html(html);
+                }
+            },
+            error: function () {
+                console.error("Error al cargar clientes");
+            }
+        });
+    }
+
+    function limpiarFormCliente() {
+        $("#ClienteID").val("0");
+        $("#clienteNombre").val("");
+        $("#clienteApellido").val("");
+        $("#clienteLocalidad").val("");
+        $("#clienteDomicilio").val("");
+        $("#clienteTelefono").val("");
+        $("#clienteDni").val("");
+        $("#clienteEmail").val("");
+        $("#clienteModalLabel").text("Agregar Cliente");
+    }
+
+    function guardarCliente() {
+        let data = {
+            clienteId: parseInt($("#ClienteID").val()),
+            nombre: $("#clienteNombre").val(),
+            apellido: $("#clienteApellido").val(),
+            localidad: $("#clienteLocalidad").val(),
+            domicilio: $("#clienteDomicilio").val(),
+            telefono: $("#clienteTelefono").val(),
+            email: $("#clienteEmail").val(),
+            dni_cuil: $("#clienteDni").val()
+        };
+
+        $.ajax({
+            url: '/Clientes/GuardarCliente',
+            type: 'POST',
+            dataType: 'json',
+            data: data,
+            success: function (response) {
+                if (response.success) {
+                    const modalEl = document.getElementById('ClienteModal');
+                    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+                    modalInstance.hide();
+                    limpiarFormCliente();
+                    listarClientes();
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: '¡Éxito!',
+                        text: response.message,
+                        confirmButtonText: 'Aceptar'
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.message
+                    });
+                }
+            },
+            error: function () {
+                alert("Error al guardar cliente");
+            }
+        });
+    }
+
+    function editarCliente(id) {
+        $.ajax({
+            url: '/Clientes/ObtenerCliente',
+            type: 'GET',
+            dataType: 'json',
+            data: { id: id },
+            success: function (response) {
+                if (response.success) {
+                    let c = response.cliente;
+                    $("#ClienteID").val(c.clienteID);
+                    $("#clienteNombre").val(c.nombre);
+                    $("#clienteApellido").val(c.apellido);
+                    $("#clienteLocalidad").val(c.localidad);
+                    $("#clienteDomicilio").val(c.domicilio);
+                    $("#clienteTelefono").val(c.telefono);
+                    $("#clienteDni").val(c.dni_cuil);
+                    $("#clienteEmail").val(c.email);
+                    $("#clienteModalLabel").text("Editar Cliente");
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('ClienteModal')).show();
+                }
+            }
+        });
+    }
+
+    function eliminarCliente(id) {
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: 'El cliente será eliminado',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '/Clientes/EliminarCliente',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: { clienteId: id },
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire('Eliminado', response.message, 'success');
+                            listarClientes();
+                        } else {
+                            Swal.fire('Error', response.message, 'error');
+                        }
+                    }
+                });
+            }
+        });
+    }
+</script>
+}

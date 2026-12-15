@@ -22,7 +22,7 @@ using Microsoft.Extensions.Logging;
 namespace ProyectoBohemia.Areas.Identity.Pages.Account
 {
 
-  [Authorize]
+  [Authorize(Roles = "SUPERADMIN,ADMINISTRADOR")]
     public class RegisterModel : PageModel
     {
         private readonly SignInManager<IdentityUser> _signInManager;
@@ -102,13 +102,17 @@ namespace ProyectoBohemia.Areas.Identity.Pages.Account
         }
 
 
-        public async Task OnGetAsync(string returnUrl = null)
+        public IActionResult OnGet(string returnUrl = null)
         {
-            ReturnUrl = returnUrl;
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+            return RedirectToAction("Index", "Usuarios");
         }
 
-        public async Task<IActionResult> OnPostAsync(string returnUrl = null)
+        public IActionResult OnPost(string returnUrl = null)
+        {
+            return RedirectToAction("Index", "Usuarios");
+        }
+
+        public async Task<IActionResult> OnPostLegacyAsync(string returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();

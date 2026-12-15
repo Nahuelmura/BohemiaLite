@@ -18,6 +18,8 @@ public class Producto
     public DateTime FechaIngreso { get; set; }
 
     public bool Eliminado { get; set; }
+    public int? LocalID { get; set; }
+    public virtual Local? Local { get; set; }
     public virtual ICollection<DetalleVenta> DetalleVentas { get; set; }
 
 }

@@ -2,10 +2,11 @@
   ViewData["Title"] = "Ventas";
 }
 
-<link rel="stylesheet" href="~/fontawesome/css/all.min.css">
+@section Styles {
+    <link rel="stylesheet" href="~/css/Ventas.css" asp-append-version="true" />
+}
 
-
-<body class="Fondo_Venta">
+<div class="Fondo_Venta">
   
 
 
@@ -63,6 +64,27 @@
     htmlAttributes: new {
       @class = "form-control select2",
       id = "Forma_pago"        
+    }
+  )
+</div>
+
+<div class="col-md-4 mt-3">
+  <div class="form-check mt-4">
+    <input class="form-check-input" type="checkbox" id="esCuentaCorriente" onchange="toggleClienteDropdown()">
+    <label class="form-check-label Textobohemia" for="esCuentaCorriente">
+      ¿Cuenta Corriente?
+    </label>
+  </div>
+</div>
+
+<div class="col-md-4 mt-3" id="divClienteSelect" style="display: none;">
+  <label for="ClienteSelect" class="form-label Textobohemia">⚠️ Seleccionar Cliente</label>
+  @Html.DropDownList(
+    "ClienteSelect",
+    ViewBag.Clientes as List<SelectListItem>,
+    htmlAttributes: new {
+      @class = "form-control select2",
+      id = "ClienteSelect"
     }
   )
 </div>
@@ -239,10 +261,8 @@
   </div>
 </div>
 
-</body>
-<link rel="stylesheet" href="~/css/ventas.css">
-
+</div>
 
 @section Scripts {
-  <script src="~/js/Venta1.0.0.js"></script>
+  <script src="~/js/Venta1.0.0.js" asp-append-version="true"></script>
 }

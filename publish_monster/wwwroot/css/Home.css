@@ -1,0 +1,178 @@
+/* ===== Dashboard Principal ===== */
+.dashboard-wrapper {
+    padding: 1.5rem 0 2.5rem 0;
+}
+
+/* Alerta de stock crítico */
+.dashboard-stock-alert {
+    background: linear-gradient(135deg, #2b181a 0%, #1c1415 100%);
+    border: 1px solid #dc3545;
+    border-left: 5px solid #dc3545;
+    border-radius: 14px;
+    color: #f8d7da;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 6px 18px rgba(220, 53, 69, 0.18);
+}
+
+.dashboard-stock-alert .alert-title {
+    color: #ff6b7a;
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+/* Cards de KPI / Resultados */
+.dashboard-kpi-card {
+    background: linear-gradient(145deg, #1b1d20, #121416);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 1.25rem;
+    color: #f1f3f5;
+    height: 100%;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.dashboard-kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    border-color: rgba(255, 193, 7, 0.35);
+}
+
+.dashboard-kpi-card.kpi-danger {
+    border-color: rgba(220, 53, 69, 0.6);
+    background: linear-gradient(145deg, #2a1619, #181214);
+}
+
+.dashboard-kpi-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.dashboard-kpi-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #adb5bd;
+    margin-bottom: 0.25rem;
+}
+
+.dashboard-kpi-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #ffffff;
+}
+
+.dashboard-kpi-sub {
+    font-size: 0.82rem;
+    color: #868e96;
+    margin-top: 0.3rem;
+}
+
+/* Sección de Accesos Rápidos */
+.dashboard-section-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #dee2e6;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dashboard-access-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none !important;
+    background: linear-gradient(160deg, #1d2024 0%, #141619 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 18px;
+    overflow: hidden;
+    color: #f8f9fa;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.dashboard-access-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.4);
+    border-color: rgba(255, 193, 7, 0.55);
+    color: #ffffff;
+}
+
+.dashboard-access-media {
+    height: 140px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #252930 0%, #16181c 100%);
+}
+
+.dashboard-access-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+    transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.dashboard-access-card:hover .dashboard-access-media img {
+    transform: scale(1.06);
+    opacity: 1;
+}
+
+.dashboard-access-icon-hero {
+    font-size: 3.1rem;
+    transition: transform 0.3s ease;
+}
+
+.dashboard-access-card:hover .dashboard-access-icon-hero {
+    transform: scale(1.12);
+}
+
+.dashboard-access-body {
+    padding: 1.25rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.dashboard-access-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    color: #ffffff;
+}
+
+.dashboard-access-desc {
+    font-size: 0.9rem;
+    color: #adb5bd;
+    margin-bottom: 1rem;
+    line-height: 1.45;
+}
+
+.dashboard-access-cta {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #ffc107;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+@media (max-width: 768px) {
+    .dashboard-kpi-value {
+        font-size: 1.4rem;
+    }
+}
