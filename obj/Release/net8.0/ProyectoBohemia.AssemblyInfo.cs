@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProyectoBohemia")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2c49eba08a61aaa8808ea518a5cb12a0f56af1ca")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1fb2ac1680e29da9e46d5ee988d064e5f7567249")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProyectoBohemia")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProyectoBohemia")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

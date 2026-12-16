@@ -25,7 +25,7 @@ function TraerDetalleVentas() {
             if (ventasMostrar.length === 0) {
                 contenidoTabla = `
                     <tr>
-                        <td colspan="4" style="text-align: center; font-weight: bold; color: red;">
+                        <td colspan="8" style="text-align: center; font-weight: bold; color: #ff6b7a;">
                             No se encontraron registros
                         </td>
                     </tr>`;
@@ -33,56 +33,49 @@ function TraerDetalleVentas() {
                 $.each(ventasMostrar, function (index, venta) {
                     contenidoTabla += `
                     <tr>
-                    
-                    
-                         <td class="Textobohemia" colspan="5" style="font-weight: bold; background-color:rgb(110, 110, 110);">
-                            N° Venta: ${venta.ventaID} - Fecha de venta: ${venta.fecha_Ventas} -: ${venta.emailUsuario}  -: ${venta.forma_pagostring}  
+                        <td class="Textobohemia" colspan="8" style="font-weight: bold; background-color: #252b36;">
+                            N° Venta: ${venta.ventaID} &nbsp;|&nbsp; Fecha: ${venta.fecha_Ventas} &nbsp;|&nbsp; ${venta.emailUsuario} &nbsp;|&nbsp; <span class="text-warning">${venta.forma_pagostring}</span>
                         </td>
                     </tr>`;
 
                     $.each(venta.listadoDetalle, function (index, detalle) {
-                        let claseCantidad = detalle.cantidad < 0 ? 'style="color: red; font-weight: bold;"' : '';
-                        let claseTotal = detalle.totalVenta < 0 ? 'style="color: red; font-weight: bold;"' : '';
-                        let ganancia = detalle.gananciaProducto < 0 ? 'style="color: red; font-weight: bold;"' : '';
-                     
+                        let claseCantidad = detalle.cantidad < 0 ? 'style="color: #ff6b7a; font-weight: bold;"' : '';
+                        let claseTotal = detalle.totalVenta < 0 ? 'style="color: #ff6b7a; font-weight: bold;"' : '';
+                        let ganancia = detalle.gananciaProducto < 0 ? 'style="color: #ff6b7a; font-weight: bold;"' : '';
+
                         contenidoTabla += `
                         <tr>
                             <td>${detalle.codigoProducto}</td>
-                            <td class=" ocultar-en-768px">${detalle.descripcionProducto}</td>
-                            <td class=" ocultar-en-768px"> $ ${detalle.precioCostoProducto}</td>
-                             <td class=" ocultar-en-768px"> $ ${detalle.precioUnitario}</td>
-                             <td ${claseCantidad}>${detalle.cantidad}</td>
-                            <td class=" ocultar-en-768px"  ${ganancia}> $ ${detalle.gananciaProducto}</td>
-                           <td ${claseTotal}> $ ${detalle.totalVenta}</td>
-                         
-
-                             
-                             
-                           
+                            <td class="ocultar-en-768px">${detalle.descripcionProducto}</td>
+                            <td class="ocultar-en-768px"><span class="badge bg-secondary">${detalle.forma_pagostring || venta.forma_pagostring}</span></td>
+                            <td class="ocultar-en-768px">$ ${detalle.precioCostoProducto}</td>
+                            <td class="ocultar-en-768px">$ ${detalle.precioUnitario}</td>
+                            <td ${claseCantidad}>${detalle.cantidad}</td>
+                            <td class="ocultar-en-768px" ${ganancia}>$ ${detalle.gananciaProducto}</td>
+                            <td ${claseTotal}>$ ${detalle.totalVenta}</td>
                         </tr>`;
                     });
 
                     // Agregar la fila con el total de cada venta individual
-                    let claseTotalVenta = venta.total < 0 ? 'style="color: red; font-weight: bold;"' : '';
-                    let gananciaTotal = venta.gananciaTotal < 0 ? 'style="color: red; font-weight: bold;"' : '';
+                    let claseTotalVenta = venta.total < 0 ? 'style="color: #ff6b7a; font-weight: bold;"' : '';
+                    let gananciaTotal = venta.gananciaTotal < 0 ? 'style="color: #ff6b7a; font-weight: bold;"' : '';
                     contenidoTabla += `
-                    <tr style="background-color: #dff0d8; font-weight: bold;">
-                        <td class="Textobohemia" colspan="3" style="text-align: right;">Total de la venta:</td>
-                              <td ${claseTotalVenta}> $ ${venta.total}</td>
-                        <td class="Textobohemia ocultar-en-768px">Ganancia total venta:</td> 
-                         <td class=" ocultar-en-768px"${gananciaTotal}> $ ${venta.gananciaTotal}</td>
+                    <tr style="background-color: rgba(25, 135, 84, 0.2); font-weight: bold;">
+                        <td class="Textobohemia" colspan="4" style="text-align: right;">Total de la venta:</td>
+                        <td ${claseTotalVenta}>$ ${venta.total}</td>
+                        <td class="Textobohemia ocultar-en-768px" colspan="2" style="text-align: right;">Ganancia total venta:</td>
+                        <td class="ocultar-en-768px" ${gananciaTotal}>$ ${venta.gananciaTotal}</td>
                     </tr>`;
                 });
 
                 // Agrega la fila con el total de todas las ventas del día
-                    let hayFiltrosAplicados = ( descripcionBuscar !== "0" || fechaDesde || fechaHasta);
+                let hayFiltrosAplicados = (descripcionBuscar !== "0" || fechaDesde || fechaHasta);
 
                 if (hayFiltrosAplicados) {
                     contenidoTabla += `
-                    <tr style="background-color: #ffd700; font-weight: bold;">
-                        <td class="Textobohemia" colspan="3" style="color: green; font-weight: bold;  text-align: right;">Total de las ventas seleccionadas :
-                       $ ${totalVentasFecha}</td>
-                        <td class="Textobohemia" style="color: green; font-weight: bold;  text-align: right;">Ganancia total: $ ${gananciaTotalFecha}</td>
+                    <tr style="background-color: rgba(245, 185, 66, 0.2); font-weight: bold;">
+                        <td class="Textobohemia text-warning" colspan="5" style="text-align: right;">Total de las ventas seleccionadas: $ ${totalVentasFecha}</td>
+                        <td class="Textobohemia text-warning" colspan="3" style="text-align: right;">Ganancia total: $ ${gananciaTotalFecha}</td>
                     </tr>`;
                 }
             }

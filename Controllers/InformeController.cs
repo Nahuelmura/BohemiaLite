@@ -129,6 +129,9 @@ gananciaTotalFecha = detalleventas.Sum(d => d.PrecioUnitario - (d.Productos.Prec
             var gananciaPorProducto = detalle.PrecioUnitario - detalle.Productos.PrecioCosto * detalle.Cantidad;  // ver con juan
 
 
+            var formaPagoDetalle = detalle.Forma_pago ?? detalle.Ventas.Forma_pago;
+            var formaPagoTexto = formaPagoDetalle.ToString().Replace("_", " ");
+
             ventaMostrar.ListadoDetalle.Add(new VistadetalleVenta
             {
 
@@ -141,13 +144,17 @@ gananciaTotalFecha = detalleventas.Sum(d => d.PrecioUnitario - (d.Productos.Prec
                 PrecioCostoProducto = detalle.Productos?.PrecioCosto ?? 0,
                 PrecioVentaProducto = detalle.Productos.PrecioVenta,
                 TotalVenta = calculoTotal,
-                GananciaProducto = gananciaPorProducto, // Asigna la ganancia de cada producto
-                // UsuarioID = detalle.UsuarioID,
-                // EmailUsuario = detalle.UsuarioID,
-
-
-
+                GananciaProducto = gananciaPorProducto,
+                Forma_pago = formaPagoDetalle,
+                Forma_pagostring = formaPagoTexto
             });
+
+            // Actualizar resumen de formas de pago usadas en esta venta (si hubo más de una, las lista)
+            var formasDistintas = ventaMostrar.ListadoDetalle
+                .Select(d => d.Forma_pagostring)
+                .Where(f => !string.IsNullOrWhiteSpace(f))
+                .Distinct();
+            ventaMostrar.Forma_pagostring = string.Join(" / ", formasDistintas);
 
 
 

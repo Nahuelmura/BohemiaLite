@@ -162,18 +162,31 @@ public JsonResult ListadoDetalleVenta(int? detalleVentaID, string codigo, DateTi
 
     var detalleMostrar = listadoDetalleVentas.Select(v =>
     {
+        var formaPagoActual = v.Forma_pago ?? v.Ventas.Forma_pago;
+
         // 1) Determinar porcentaje de descuento
-        decimal porcentaje = v.Ventas.Forma_pago switch
-        {
-            Forma_pago.Contado      => 0.10m,
-            Forma_pago.Lista_financiacion => 0.00m,
-            Forma_pago.Descuento_10 => 0.10m,
-            Forma_pago.Descuento_20 => 0.20m,
-            Forma_pago.Descuento_30 => 0.30m,
-            Forma_pago.Descuento_40 => 0.40m,
-            Forma_pago.Descuento_50 => 0.50m,
-            _                       => 0.00m
-        };
+        decimal porcentaje = formaPagoActual switch
+{
+    Forma_pago.Contado            => 0.10m,
+    Forma_pago.Lista_financiacion => 0.00m,
+    Forma_pago.Descuento_10       => 0.10m,
+    Forma_pago.Descuento_15       => 0.15m,
+    Forma_pago.Descuento_20       => 0.20m,
+    Forma_pago.Descuento_25       => 0.25m,
+    Forma_pago.Descuento_30       => 0.30m,
+    Forma_pago.Descuento_35       => 0.35m,
+    Forma_pago.Descuento_40       => 0.40m,
+    Forma_pago.Descuento_45       => 0.45m,
+    Forma_pago.Descuento_50       => 0.50m,
+    Forma_pago.Descuento_55       => 0.55m,
+    Forma_pago.Descuento_60       => 0.60m,
+    Forma_pago.Descuento_70       => 0.70m,
+    Forma_pago.Descuento_80       => 0.80m,
+    Forma_pago.Descuento_90       => 0.90m,
+    Forma_pago.Descuento_100      => 1.00m,
+    _                             => 0.00m
+};
+
 
         // 2) Aplicar descuento al precio de venta
         decimal precioConDescuento = v.Productos.PrecioVenta * (1 - porcentaje);
@@ -199,8 +212,8 @@ public JsonResult ListadoDetalleVenta(int? detalleVentaID, string codigo, DateTi
 
             Fecha_Venta         = v.Ventas.Fecha_Venta,
             Fecha_Venta_string  = v.Ventas.Fecha_Venta.ToString("dd/MM/yyyy"),
-            Forma_pago          = v.Ventas.Forma_pago,
-            Forma_pagostring    = v.Ventas.Forma_pago.ToString(),
+            Forma_pago          = formaPagoActual,
+            Forma_pagostring    = formaPagoActual.ToString().Replace("_", " "),
 
             Cantidad            = v.Cantidad,
             PrecioUnitario      = v.PrecioUnitario  // si lo necesitás como referencia original
@@ -348,7 +361,7 @@ public JsonResult ObtenerProductoPorID(int id)
 
 
     [HttpPost]
-    public JsonResult GuardarDetalleVenta(int ventaId, string codigoProducto, int cantidad, decimal precioUnitario, string usuarioID)
+    public JsonResult GuardarDetalleVenta(int ventaId, string codigoProducto, int cantidad, decimal precioUnitario, string usuarioID, Forma_pago? forma_pago = null)
     {   Thread.CurrentThread.CurrentCulture = new CultureInfo("es-AR");
         try
         {
@@ -398,8 +411,8 @@ public JsonResult ObtenerProductoPorID(int id)
                 VentaID = ventaId,
                 ProductoID = producto.ProductoID,
                 Cantidad = cantidad,
-                PrecioUnitario = precioUnitario ,
-
+                PrecioUnitario = precioUnitario,
+                Forma_pago = forma_pago ?? venta.Forma_pago,
                 UsuarioID = usuario.Email // Guardar el email del usuario en UsuarioID
 
             };

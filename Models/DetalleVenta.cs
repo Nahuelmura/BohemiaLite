@@ -13,13 +13,12 @@ public class DetalleVenta
     public string? UsuarioID { get; set; }
     public int Cantidad { get; set; }
     public decimal PrecioUnitario { get; set; }
+    public Forma_pago? Forma_pago { get; set; }
 
  
     public virtual Producto Productos { get; set; }
     public virtual Venta Ventas { get; set; }
 }
-
-
 
 
 public class DetalleVentaVista

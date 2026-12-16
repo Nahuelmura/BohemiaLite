@@ -140,26 +140,29 @@ function ListadoDetalleVenta() {
 
 
     // Función para obtener el porcentaje de descuento según la forma de pago
-    function obtenerPorcentajeDescuentoPorValor(formaVal) {
-        switch (parseInt(formaVal, 10)) {
-            case 1: // Contado
-            case 3: // Descuento_10
-                return 0.10;
-            case 2: // Financiación
-                return 0.00;
-            case 4:
-                return 0.20; // Descuento_20
-            case 5:
-                return 0.30;
-            case 6:
-                return 0.40;
-            case 7:
-                return 0.50;
-            default:
-                return 0.00;
-        }
+ function obtenerPorcentajeDescuentoPorValor(formaVal) {
+    switch (parseInt(formaVal, 10)) {
+        case 1:  // Contado
+        case 3:  // Descuento_10
+            return 0.10;
+        case 2:  // Lista_financiacion
+            return 0.00;
+        case 4:  return 0.15; 
+        case 5:  return 0.20; 
+        case 6:  return 0.25; 
+        case 7:  return 0.30; 
+        case 8:  return 0.35; 
+        case 9:  return 0.40; 
+        case 10: return 0.45; 
+        case 11: return 0.50; 
+        case 12: return 0.55; 
+        case 14: return 0.70; 
+        case 15: return 0.80; 
+        case 16: return 0.90; 
+        case 17: return 1.00; 
+        default: return 0.00;
     }
-
+}
     // Función que calcula el total con descuento
     function actualizarTotalConDescuento() {
         let cantidad = parseInt($("#cantidad").val(), 10) || 0;
@@ -339,6 +342,7 @@ function AgregarProductoTemporal() {
     let observacion = $("#Observacion").val() || "No definido";
     let stockDisponible = parseInt($("#stockdisponible").val());
     let forma_Pago = $("#Forma_pago option:selected").text();
+    let forma_Pago_Valor = parseInt($("#Forma_pago").val()) || 1;
     let totalConDescuento = parseFloat($("#totalConDescuento").val()) || 0; 
 
     if (!codigoProducto || isNaN(cantidad) || isNaN(precioUnitario)) {
@@ -362,6 +366,7 @@ function AgregarProductoTemporal() {
         precioUnitario: precioUnitario,
         descripcion: descripcion,
         forma_Pago: forma_Pago,
+        forma_Pago_Valor: forma_Pago_Valor,
         totalConDescuento: totalConDescuento
     });
 
@@ -493,7 +498,7 @@ function GuardarDetallesVenta(ventaId) {
                 codigoProducto: producto.codigoProducto,
                 cantidad: producto.cantidad,
                 precioUnitario: producto.totalConDescuento,
-
+                forma_pago: producto.forma_Pago_Valor,
                 usuarioID: usuarioID
             },
             success: function (response) {
