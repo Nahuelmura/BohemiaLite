@@ -1,0 +1,312 @@
+@{
+    ViewData["Title"] = "Cuenta Corriente";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Clientes.css" asp-append-version="true" />
+}
+
+<input type="hidden" id="ClienteID" value="@ViewBag.ClienteID">
+
+<!-- Encabezado con datos del cliente y saldo -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h4 class="Textobohemia">
+            <i class="fa-solid fa-user"></i> @ViewBag.ClienteNombre
+        </h4>
+    </div>
+    <div class="col-md-6 text-end">
+        <h4>
+            Saldo: <span id="saldoTotal" class="badge bg-secondary">Cargando...</span>
+        </h4>
+    </div>
+</div>
+
+<!-- Resumen -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-dark text-white">
+            <div class="card-body text-center">
+                <h6 class="card-title Textobohemia">Total Compras</h6>
+                <h4 id="totalDeuda" class="text-danger">$ 0.00</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-dark text-white">
+            <div class="card-body text-center">
+                <h6 class="card-title Textobohemia">Total Pagos</h6>
+                <h4 id="totalPagos" class="text-success">$ 0.00</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-dark text-white">
+            <div class="card-body text-center">
+                <h6 class="card-title Textobohemia">Saldo Pendiente</h6>
+                <h4 id="saldoPendiente" class="text-warning">$ 0.00</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sección Compras -->
+<h5 class="Textobohemia mt-4"><i class="fa-solid fa-cart-shopping"></i> Compras del Cliente</h5>
+<table class="table table-dark table-striped table-hover mt-2">
+    <thead>
+        <tr>
+            <th class="Textobohemia">Fecha</th>
+            <th class="Textobohemia">Código</th>
+            <th class="Textobohemia ocultar-en-768px">Descripción</th>
+            <th class="Textobohemia ocultar-en-768px">Observación</th>
+            <th class="Textobohemia">Cantidad</th>
+            <th class="Textobohemia">Precio Unit.</th>
+            <th class="Textobohemia">Total</th>
+            <th class="Textobohemia ocultar-en-768px">Forma Pago</th>
+        </tr>
+    </thead>
+    <tbody id="tablaCompras"></tbody>
+</table>
+
+<!-- Sección Pagos -->
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <h5 class="Textobohemia"><i class="fa-solid fa-money-bill-wave"></i> Pagos Realizados</h5>
+    <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#PagoModal">
+        <i class="fa-solid fa-plus"></i> Registrar Pago
+    </button>
+</div>
+<table class="table table-dark table-striped table-hover mt-2">
+    <thead>
+        <tr>
+            <th class="Textobohemia">Fecha</th>
+            <th class="Textobohemia">Descripción</th>
+            <th class="Textobohemia">Monto</th>
+            <th class="Textobohemia">Acciones</th>
+        </tr>
+    </thead>
+    <tbody id="tablaPagos"></tbody>
+</table>
+
+<!-- Botón Volver -->
+<div class="mt-3 mb-5">
+    <a href="/Clientes/Index" class="btn btn-outline-primary">
+        <i class="fa-solid fa-arrow-left"></i> Volver a Clientes
+    </a>
+</div>
+
+<!-- Modal Registrar Pago -->
+<div class="modal fade" id="PagoModal" tabindex="-1" aria-labelledby="pagoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title Textobohemia" id="pagoModalLabel">Registrar Pago</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Monto</label>
+                    <input type="number" class="form-control" id="pagoMonto" placeholder="Monto del pago" min="1" step="0.01">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" class="form-control" id="pagoDescripcion" placeholder="Ej: Pago parcial efectivo">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-outline-success" onclick="registrarPago()">Guardar Pago</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function getClienteId() {
+        return parseInt($("#ClienteID").val()) || 0;
+    }
+
+    $(document).ready(function () {
+        cargarCompras();
+        cargarPagos();
+        cargarResumen();
+    });
+
+    function cargarCompras() {
+        $.ajax({
+            url: '/Clientes/ListadoCompras',
+            type: 'GET',
+            dataType: 'json',
+            data: { clienteId: getClienteId() },
+            success: function (response) {
+                if (response.success) {
+                    let html = '';
+                    if (!response.compras || response.compras.length === 0) {
+                        html = '<tr><td colspan="8" class="text-center">Sin compras registradas</td></tr>';
+                    } else {
+                        response.compras.forEach(function (c) {
+                            html += `
+                                <tr>
+                                    <td>${c.fecha}</td>
+                                    <td>${c.codigo || ''}</td>
+                                    <td class="ocultar-en-768px">${c.descripcion || ''}</td>
+                                    <td class="ocultar-en-768px">${c.observacion || ''}</td>
+                                    <td>${c.cantidad}</td>
+                                    <td>$ ${c.precioUnitario.toFixed(2)}</td>
+                                    <td class="text-danger fw-bold">$ ${c.total.toFixed(2)}</td>
+                                    <td class="ocultar-en-768px">${c.formaPago}</td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    $("#tablaCompras").html(html);
+                }
+            },
+            error: function (err) {
+                console.error("Error al cargar compras:", err);
+            }
+        });
+    }
+
+    function cargarPagos() {
+        $.ajax({
+            url: '/Clientes/ListadoPagos',
+            type: 'GET',
+            dataType: 'json',
+            data: { clienteId: getClienteId() },
+            success: function (response) {
+                if (response.success) {
+                    let html = '';
+                    if (!response.pagos || response.pagos.length === 0) {
+                        html = '<tr><td colspan="4" class="text-center">Sin pagos registrados</td></tr>';
+                    } else {
+                        response.pagos.forEach(function (p) {
+                            html += `
+                                <tr>
+                                    <td>${p.fecha}</td>
+                                    <td>${p.descripcion || ''}</td>
+                                    <td class="text-success fw-bold">$ ${p.monto.toFixed(2)}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="eliminarPago(${p.pagoID})" title="Eliminar pago">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    $("#tablaPagos").html(html);
+                }
+            },
+            error: function (err) {
+                console.error("Error al cargar pagos:", err);
+            }
+        });
+    }
+
+    function cargarResumen() {
+        $.ajax({
+            url: '/Clientes/ObtenerResumen',
+            type: 'GET',
+            dataType: 'json',
+            data: { clienteId: getClienteId() },
+            success: function (response) {
+                if (response.success) {
+                    let totalDeuda = response.totalDeuda || 0;
+                    let totalPagos = response.totalPagos || 0;
+                    let saldo = response.saldo || 0;
+
+                    $("#totalDeuda").text("$ " + totalDeuda.toFixed(2));
+                    $("#totalPagos").text("$ " + totalPagos.toFixed(2));
+                    $("#saldoPendiente").text("$ " + saldo.toFixed(2));
+
+                    if (saldo > 0) {
+                        $("#saldoTotal").text("$ " + saldo.toFixed(2)).removeClass("bg-success bg-secondary").addClass("bg-danger");
+                        $("#saldoPendiente").removeClass("text-success text-warning").addClass("text-danger");
+                    } else {
+                        $("#saldoTotal").text("Al día").removeClass("bg-danger bg-secondary").addClass("bg-success");
+                        $("#saldoPendiente").removeClass("text-danger text-warning").addClass("text-success");
+                    }
+                }
+            },
+            error: function (err) {
+                console.error("Error al cargar resumen:", err);
+            }
+        });
+    }
+
+    function registrarPago() {
+        let monto = parseFloat($("#pagoMonto").val());
+        let descripcion = $("#pagoDescripcion").val();
+
+        if (isNaN(monto) || monto <= 0) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Monto inválido',
+                text: 'Ingrese un monto mayor a 0'
+            });
+            return;
+        }
+
+        $.ajax({
+            url: '/Clientes/AgregarPago',
+            type: 'POST',
+            dataType: 'json',
+            data: { clienteId: getClienteId(), monto: monto, descripcion: descripcion },
+            success: function (response) {
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: '¡Pago registrado!',
+                        text: response.message,
+                        confirmButtonText: 'Aceptar'
+                    });
+                    $('#PagoModal').modal('hide');
+                    $("#pagoMonto").val("");
+                    $("#pagoDescripcion").val("");
+                    cargarPagos();
+                    cargarResumen();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: response.message
+                    });
+                }
+            },
+            error: function () {
+                alert("Error al registrar pago");
+            }
+        });
+    }
+
+    function eliminarPago(pagoId) {
+        Swal.fire({
+            title: '¿Eliminar este pago?',
+            text: 'Esta acción no se puede deshacer',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '/Clientes/EliminarPago',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: { pagoId: pagoId },
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire('Eliminado', response.message, 'success');
+                            cargarPagos();
+                            cargarResumen();
+                        } else {
+                            Swal.fire('Error', response.message, 'error');
+                        }
+                    }
+                });
+            }
+        });
+    }
+</script>
+}

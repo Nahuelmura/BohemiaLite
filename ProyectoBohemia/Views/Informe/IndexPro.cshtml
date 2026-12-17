@@ -1,4 +1,8 @@
-<body class="Fondo_informe">
+@section Styles {
+    <link rel="stylesheet" href="~/css/Informes.css" asp-append-version="true" />
+}
+
+<div class="Fondo_informe">
     
 
 @* <h1 class="Textobohemia"  style="text-align: center;">Top Productos Mas Vendidos</h1> *@
@@ -7,43 +11,43 @@
 
 
 
-<div>
-    <h4 class="Textobohemia" style="text-align: center;"> Tabla con los productos con menos cantidad Vendida</h4>
-    <table border="1">
-        <thead>
-            <tr>
-                <th class="Textobohemia ocultar-en-768px">Producto Nombre</th>
-                <th class="Textobohemia ocultar-en-768px">Observacion</th>
-                <th class="Textobohemia">Codigo</th>
-                <th class="Textobohemia">Total Vendido</th>
-            </tr>
-        </thead>
+<div class="mb-4">
+    <h4 class="Textobohemia text-center mb-3">Productos con menos cantidad vendida</h4>
+    <div class="table-responsive">
+        <table class="table table-hover table-dark">
+            <thead>
+                <tr>
+                    <th class="ocultar-en-768px">Producto Nombre</th>
+                    <th class="ocultar-en-768px">Observación</th>
+                    <th>Código</th>
+                    <th>Total Vendido</th>
+                </tr>
+            </thead>
         <tbody id="tbody-productos-minimos">
-            <!-- Aquí se mostrarán los productos menos vendidos -->
         </tbody>
     </table>
+    </div>
 </div>
 
-<div>
-    <h4 class="Textobohemia" style="text-align: center;"> Tabla con los productos con mas cantidad Vendida</h4>
-    <table border="1">
-        <thead>
-            <tr>
-                <th class="Textobohemia">Producto Nombre</th>
-                <th class="Textobohemia">Observacion</th>
-                <th class="Textobohemia">Codigo</th>
-                <th class="Textobohemia">Total Vendido</th>
-            </tr>
-        </thead>
-        <tbody id="tbody-productos-mas-vendidos">
-            <!-- Aquí se mostrarán los productos menos vendidos -->
-        </tbody>
-    </table>
+<div class="mb-4">
+    <h4 class="Textobohemia text-center mb-3">Productos con más cantidad vendida</h4>
+    <div class="table-responsive">
+        <table class="table table-hover table-dark">
+            <thead>
+                <tr>
+                    <th>Producto Nombre</th>
+                    <th>Observación</th>
+                    <th>Código</th>
+                    <th>Total Vendido</th>
+                </tr>
+            </thead>
+            <tbody id="tbody-productos-mas-vendidos">
+            </tbody>
+        </table>
+    </div>
 </div>
-
-</body>
-
+</div>
 
 @section Scripts {
-    <script src="~/js/InformePro.js"></script>
+    <script src="~/js/InformePro.js" asp-append-version="true"></script>
 }

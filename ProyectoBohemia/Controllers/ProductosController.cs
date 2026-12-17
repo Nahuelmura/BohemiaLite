@@ -8,6 +8,7 @@ using ProyectoBohemia.Models;
 
 namespace ProyectoBohemia.Controllers;
 
+[Authorize(Roles = Roles.AdminLocal)]
 public class ProductosController : Controller
 {
     private readonly ILogger<ProductosController> _logger;
@@ -18,9 +19,10 @@ public class ProductosController : Controller
         _logger = logger;
         _context = context;
     }
-[Authorize(Roles = "ADMINISTRADOR")]
-    public IActionResult Index(string codigo)
+
+    public IActionResult Index(string codigo, string? filtroStock = null)
     {
+        ViewBag.FiltroStockInicial = filtroStock ?? "";
 
 
  ViewData["TituloHeader"] = "PRODUCTOS";  //declararacion de titulo por pestaña
@@ -70,7 +72,7 @@ public class ProductosController : Controller
     }
 
 
-public JsonResult ListadoProducto(int productoID, string codigo,string observacion)
+public JsonResult ListadoProducto(int productoID, string codigo, string observacion, string? filtroStock = null)
 {
     var productos = _context.Productos.AsQueryable();
 
@@ -81,14 +83,32 @@ public JsonResult ListadoProducto(int productoID, string codigo,string observaci
 
     if (!string.IsNullOrEmpty(codigo))
     {
-        productos = productos.Where(p => p.Codigo.StartsWith(codigo));
+        productos = productos.Where(p => p.Codigo != null && p.Codigo.StartsWith(codigo));
     }
 
+    if (!string.IsNullOrEmpty(observacion))
+    {
+        productos = productos.Where(p => p.Observacion != null && EF.Functions.Like(p.Observacion, observacion + "%"));
+    }
 
- if (!string.IsNullOrEmpty(observacion))
-{
-    productos = productos.Where(p => EF.Functions.Like(p.Observacion, observacion + "%"));
-} // de esta forma no rompe sqlite
+    if (!string.IsNullOrEmpty(filtroStock))
+    {
+        switch (filtroStock)
+        {
+            case "sin_stock":
+                productos = productos.Where(p => !p.Eliminado && p.Cantidad <= 0);
+                break;
+            case "critico":
+                productos = productos.Where(p => !p.Eliminado && p.Cantidad < 2);
+                break;
+            case "bajo":
+                productos = productos.Where(p => !p.Eliminado && p.Cantidad <= 5);
+                break;
+            case "disponible":
+                productos = productos.Where(p => !p.Eliminado && p.Cantidad >= 2);
+                break;
+        }
+    }
 
     
     int totalProductosRegistrados = productos.Count();
@@ -105,7 +125,7 @@ public JsonResult ListadoProducto(int productoID, string codigo,string observaci
         ProductoID = p.ProductoID,
         Codigo = p.Codigo,
         Descripcion = p.Descripcion,
-        Observacion = p.Observacion.ToUpper(),
+        Observacion = (p.Observacion ?? "").ToUpper(),
         Descripcionstring = p.Descripcion.ToString().ToUpper(),
         Cantidad = p.Cantidad,
         PrecioCosto = p.PrecioCosto,
@@ -145,8 +165,8 @@ return Json(new {
         if (!String.IsNullOrEmpty(codigo))
         {
 
-            codigo = codigo.ToUpper();
-            observacion = observacion.ToUpper();
+            codigo = codigo.Trim().ToUpper();
+            observacion = (observacion ?? "").Trim().ToUpper();
 
             if (productoID == 0)
             {
@@ -160,7 +180,8 @@ return Json(new {
                         Cantidad = cantidad,
                         PrecioCosto = precio,
                         Observacion = observacion,
-                        PrecioVenta = precioVenta
+                        PrecioVenta = precioVenta,
+                        FechaIngreso = DateTime.Now
 
                     };
                     _context.Add(NuevoProducto);
@@ -209,7 +230,7 @@ return Json(new {
 
 public JsonResult DesactivarProducto(int productoID, int accion)
 {
-    var producto = _context.Productos.Find(productoID);
+    var producto = _context.Productos.FirstOrDefault(p => p.ProductoID == productoID);
 
     if (producto == null)
     {
@@ -224,11 +245,17 @@ public JsonResult DesactivarProducto(int productoID, int accion)
 
 public JsonResult EliminarProducto(int productoID)
 {
-    var eliminarProducto = _context.Productos.Find(productoID);
+    var eliminarProducto = _context.Productos.FirstOrDefault(p => p.ProductoID == productoID);
 
     if (eliminarProducto == null)
     {
         return Json(new { success = false, message = "Producto no encontrado." });
+    }
+
+    bool tieneVentas = _context.DetalleVentas.Any(dv => dv.ProductoID == productoID);
+    if (tieneVentas)
+    {
+        return Json(new { success = false, message = "No se puede eliminar físicamente este producto porque tiene ventas registradas. Usá el botón de desactivar." });
     }
 
     try

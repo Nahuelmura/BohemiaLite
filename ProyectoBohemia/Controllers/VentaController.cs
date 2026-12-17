@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -10,6 +11,7 @@ using ProyectoBohemia.Models;
 
 namespace ProyectoBohemia.Controllers;
 
+[Authorize]
 public class VentaController : Controller
 {
     private ApplicationDbContext _context;
@@ -104,7 +106,18 @@ var selectListItemsFormaPago = enumValuesFormaPago
 
 ViewBag.Forma_pago = selectListItemsFormaPago;
 
-
+// Cargar lista de clientes para dropdown
+var clientes = _context.Clientes.Include(c => c.Persona).Where(c => !c.Eliminado).ToList();
+var selectListClientes = new List<SelectListItem>
+{
+    new SelectListItem { Value = "0", Text = "-Sin Cliente-" }
+};
+selectListClientes.AddRange(clientes.Select(c => new SelectListItem
+{
+    Value = c.ClienteID.ToString(),
+    Text = $"{c.Persona.Nombre} {c.Persona.Apellido}"
+}));
+ViewBag.Clientes = selectListClientes;
 
 
         return View();
@@ -151,18 +164,31 @@ public JsonResult ListadoDetalleVenta(int? detalleVentaID, string codigo, DateTi
 
     var detalleMostrar = listadoDetalleVentas.Select(v =>
     {
+        var formaPagoActual = v.Forma_pago ?? v.Ventas.Forma_pago;
+
         // 1) Determinar porcentaje de descuento
-        decimal porcentaje = v.Ventas.Forma_pago switch
-        {
-            Forma_pago.Contado      => 0.10m,
-            Forma_pago.Lista_financiacion => 0.00m,
-            Forma_pago.Descuento_10 => 0.10m,
-            Forma_pago.Descuento_20 => 0.20m,
-            Forma_pago.Descuento_30 => 0.30m,
-            Forma_pago.Descuento_40 => 0.40m,
-            Forma_pago.Descuento_50 => 0.50m,
-            _                       => 0.00m
-        };
+        decimal porcentaje = formaPagoActual switch
+{
+    Forma_pago.Contado            => 0.10m,
+    Forma_pago.Lista_financiacion => 0.00m,
+    Forma_pago.Descuento_10       => 0.10m,
+    Forma_pago.Descuento_15       => 0.15m,
+    Forma_pago.Descuento_20       => 0.20m,
+    Forma_pago.Descuento_25       => 0.25m,
+    Forma_pago.Descuento_30       => 0.30m,
+    Forma_pago.Descuento_35       => 0.35m,
+    Forma_pago.Descuento_40       => 0.40m,
+    Forma_pago.Descuento_45       => 0.45m,
+    Forma_pago.Descuento_50       => 0.50m,
+    Forma_pago.Descuento_55       => 0.55m,
+    Forma_pago.Descuento_60       => 0.60m,
+    Forma_pago.Descuento_70       => 0.70m,
+    Forma_pago.Descuento_80       => 0.80m,
+    Forma_pago.Descuento_90       => 0.90m,
+    Forma_pago.Descuento_100      => 1.00m,
+    _                             => 0.00m
+};
+
 
         // 2) Aplicar descuento al precio de venta
         decimal precioConDescuento = v.Productos.PrecioVenta * (1 - porcentaje);
@@ -188,8 +214,8 @@ public JsonResult ListadoDetalleVenta(int? detalleVentaID, string codigo, DateTi
 
             Fecha_Venta         = v.Ventas.Fecha_Venta,
             Fecha_Venta_string  = v.Ventas.Fecha_Venta.ToString("dd/MM/yyyy"),
-            Forma_pago          = v.Ventas.Forma_pago,
-            Forma_pagostring    = v.Ventas.Forma_pago.ToString(),
+            Forma_pago          = formaPagoActual,
+            Forma_pagostring    = formaPagoActual.ToString().Replace("_", " "),
 
             Cantidad            = v.Cantidad,
             PrecioUnitario      = v.PrecioUnitario  // si lo necesitás como referencia original
@@ -276,7 +302,7 @@ public JsonResult ObtenerProductoPorID(int id)
 }
 
     [HttpPost]
-  public JsonResult GuardarVenta(DateTime? fecha_venta, decimal total, string usuarioID, Forma_pago Forma_pago)
+  public JsonResult GuardarVenta(DateTime? fecha_venta, decimal total, string usuarioID, Forma_pago Forma_pago, int? clienteId)
 {
     try
     {
@@ -293,8 +319,8 @@ public JsonResult ObtenerProductoPorID(int id)
 
         DateTime fechaVenta = fecha_venta ?? DateTime.Now;
 
-  
-
+        // Si clienteId es 0 o null, no asociar cliente
+        int? clienteIdFinal = (clienteId.HasValue && clienteId.Value > 0) ? clienteId : null;
 
         var venta = new Venta
         {
@@ -302,10 +328,29 @@ public JsonResult ObtenerProductoPorID(int id)
             Total = total,
             UsuarioID = usuario.Email, // Guardar el email del usuario en UsuarioID
             Forma_pago = Forma_pago,
+            ClienteID = clienteIdFinal,
         };
 
         _context.Ventas.Add(venta);
         _context.SaveChanges(); // Guardamos para obtener el ID de la nueva venta
+
+        // Si se asoció un cliente, crear CuentaCorriente si no existe
+        if (clienteIdFinal.HasValue)
+        {
+            var cuentaExistente = _context.CuentasCorrientes
+                .FirstOrDefault(cc => cc.ClienteID == clienteIdFinal.Value);
+
+            if (cuentaExistente == null)
+            {
+                var nuevaCuenta = new CuentaCorriente
+                {
+                    ClienteID = clienteIdFinal.Value,
+                    FechaCreacion = DateTime.Now
+                };
+                _context.CuentasCorrientes.Add(nuevaCuenta);
+                _context.SaveChanges();
+            }
+        }
 
         return Json(new { success = true, ventaId = venta.VentaID });
     }
@@ -318,7 +363,7 @@ public JsonResult ObtenerProductoPorID(int id)
 
 
     [HttpPost]
-    public JsonResult GuardarDetalleVenta(int ventaId, string codigoProducto, int cantidad, decimal precioUnitario, string usuarioID)
+    public JsonResult GuardarDetalleVenta(int ventaId, string codigoProducto, int cantidad, decimal precioUnitario, string usuarioID, Forma_pago? forma_pago = null)
     {   Thread.CurrentThread.CurrentCulture = new CultureInfo("es-AR");
         try
         {
@@ -368,8 +413,8 @@ public JsonResult ObtenerProductoPorID(int id)
                 VentaID = ventaId,
                 ProductoID = producto.ProductoID,
                 Cantidad = cantidad,
-                PrecioUnitario = precioUnitario ,
-
+                PrecioUnitario = precioUnitario,
+                Forma_pago = forma_pago ?? venta.Forma_pago,
                 UsuarioID = usuario.Email // Guardar el email del usuario en UsuarioID
 
             };

@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Módulo: Administración Multi-Local (Locales y Usuarios)
+   ========================================================================== */
+
+.admin-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.admin-header-bar h2 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    margin: 0;
+    color: #ffffff;
+}
+
+.admin-filter-box {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-sm);
+}

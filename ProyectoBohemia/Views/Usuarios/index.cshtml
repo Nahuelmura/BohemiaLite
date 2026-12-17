@@ -1,0 +1,236 @@
+@model List<ProyectoBohemia.Models.UsuarioListadoViewModel>
+@using ProyectoBohemia.Models
+
+@{
+    ViewData["Title"] = "Listado de Usuarios";
+    bool esSuperAdmin = User.IsInRole(Roles.SuperAdmin);
+    bool abrirModalNuevo = ViewBag.AbrirModalNuevo == true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Admin.css" asp-append-version="true" />
+}
+
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h2>@(esSuperAdmin ? "Usuarios y Empleados" : "Empleados del Local")</h2>
+        <button type="button" class="btn btn-primary" onclick="abrirModalNuevoUsuario()">
+            <i class="fas fa-user-plus me-1"></i> Nuevo Usuario
+        </button>
+    </div>
+
+    @if (esSuperAdmin && ViewBag.Locales != null)
+    {
+        <form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Filtrar por Local</label>
+                <select name="localId" asp-items="ViewBag.Locales" class="form-select">
+                    <option value="">-- Todos los locales --</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-dark">Filtrar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+        </form>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No hay usuarios cargados todavía.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nombre y Apellido</th>
+                        <th>Email</th>
+                        <th>Teléfono</th>
+                        @if (esSuperAdmin)
+                        {
+                            <th>Local</th>
+                        }
+                        <th>Rol</th>
+                        <th>Fecha de Alta</th>
+                        <th class="text-center">Días del Mes</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        var hoy = DateTime.Today;
+                        var fechaAlta = user.FechaAlta.Date;
+                        int diasTranscurridos = 0;
+                        int diasDelCiclo = DateTime.DaysInMonth(hoy.Year, hoy.Month);
+
+                        if (fechaAlta <= hoy && fechaAlta.Year > 1)
+                        {
+                            int diaCorteActual = Math.Min(fechaAlta.Day, DateTime.DaysInMonth(hoy.Year, hoy.Month));
+                            var inicioCiclo = new DateTime(hoy.Year, hoy.Month, diaCorteActual);
+                            if (inicioCiclo > hoy)
+                            {
+                                var mesAnterior = hoy.AddMonths(-1);
+                                int diaCorteAnterior = Math.Min(fechaAlta.Day, DateTime.DaysInMonth(mesAnterior.Year, mesAnterior.Month));
+                                inicioCiclo = new DateTime(mesAnterior.Year, mesAnterior.Month, diaCorteAnterior);
+                                diasDelCiclo = DateTime.DaysInMonth(mesAnterior.Year, mesAnterior.Month);
+                            }
+                            diasTranscurridos = (hoy - inicioCiclo).Days;
+                        }
+
+                        var badgeDias = diasTranscurridos >= 25 ? "bg-warning text-dark" : "bg-info text-dark";
+
+                        <tr>
+                            <td class="fw-bold">@user.NombreCompleto</td>
+                            <td>@user.Email</td>
+                            <td>@(user.Telefono ?? "-")</td>
+                            @if (esSuperAdmin)
+                            {
+                                <td>@user.LocalNombre</td>
+                            }
+                            <td>
+                                @if (user.Rol == Roles.AdminLocal)
+                                {
+                                    <span class="badge bg-primary">Admin Local</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Empleado</span>
+                                }
+                            </td>
+                            <td>@(user.FechaAlta.Year > 1 ? user.FechaAlta.ToString("dd/MM/yyyy") : "-")</td>
+                            <td class="text-center">
+                                <span class="badge @badgeDias" title="Días transcurridos del ciclo mensual actual">
+                                    @diasTranscurridos / @diasDelCiclo días
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                @if (user.Activo)
+                                {
+                                    <span class="badge bg-success">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Inactivo</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <button type="button"
+                                        class="btn btn-sm btn-warning me-1"
+                                        title="Editar usuario"
+                                        onclick="abrirModalEditarUsuario(@user.EmpleadoID)">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm @(user.Activo ? "btn-outline-danger" : "btn-outline-success")"
+                                        title="@(user.Activo ? "Desactivar cuenta" : "Activar cuenta")"
+                                        onclick="toggleUsuarioActivo(@user.EmpleadoID)">
+                                    <i class="fas @(user.Activo ? "fa-user-slash" : "fa-user-check")"></i>
+                                    @(user.Activo ? "Desactivar" : "Activar")
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Modal Crear Usuario / Empleado -->
+<div class="modal fade" id="UsuarioModal" tabindex="-1" aria-labelledby="usuarioModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="formUsuario"
+                  data-local-seleccionado="@(esSuperAdmin ? ViewBag.LocalSeleccionado : "")"
+                  data-abrir-modal-nuevo="@abrirModalNuevo.ToString().ToLower()">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="usuarioEmpleadoID" name="EmpleadoID" value="0" />
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title" id="usuarioModalLabel">Crear Cuenta de Empleado / Administrador</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    @if (esSuperAdmin)
+                    {
+                        <div class="mb-3">
+                            <label for="usuarioLocalID" class="form-label">Local *</label>
+                            <select id="usuarioLocalID" name="LocalID" asp-items="ViewBag.Locales" class="form-select" required>
+                                <option value="">-- Seleccioná un local --</option>
+                            </select>
+                        </div>
+                    }
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="usuarioNombre" class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="usuarioNombre" name="Nombre" required maxlength="80" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="usuarioApellido" class="form-label">Apellido *</label>
+                            <input type="text" class="form-control" id="usuarioApellido" name="Apellido" required maxlength="80" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="usuarioEmail" class="form-label">Email (Usuario de ingreso) *</label>
+                            <input type="email" class="form-control" id="usuarioEmail" name="Email" required />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="usuarioRol" class="form-label">Rol *</label>
+                            <select id="usuarioRol" name="Rol" asp-items="ViewBag.Roles" class="form-select" required></select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="usuarioPassword" class="form-label" id="lblPassword">Contraseña *</label>
+                            <input type="password" class="form-control" id="usuarioPassword" name="Password" required minlength="6" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="usuarioConfirmPassword" class="form-label" id="lblConfirmPassword">Confirmar Contraseña *</label>
+                            <input type="password" class="form-control" id="usuarioConfirmPassword" name="ConfirmPassword" required minlength="6" />
+                        </div>
+                    </div>
+                    <div id="hintPasswordEditar" class="form-text text-muted mb-3 d-none">
+                        Dejá los campos de contraseña vacíos si no querés cambiarla.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="usuarioDni" class="form-label">DNI</label>
+                            <input type="text" class="form-control" id="usuarioDni" name="Dni" maxlength="20" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="usuarioTelefono" class="form-label">Teléfono</label>
+                            <input type="text" class="form-control" id="usuarioTelefono" name="Telefono" maxlength="30" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="usuarioLocalidad" class="form-label">Localidad</label>
+                            <input type="text" class="form-control" id="usuarioLocalidad" name="Localidad" maxlength="100" />
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="usuarioDomicilio" class="form-label">Domicilio</label>
+                        <input type="text" class="form-control" id="usuarioDomicilio" name="Domicilio" maxlength="150" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnGuardarUsuario">
+                        <i class="fas fa-user-plus me-1"></i> Crear Usuario
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Usuarios.js" asp-append-version="true"></script>
+}

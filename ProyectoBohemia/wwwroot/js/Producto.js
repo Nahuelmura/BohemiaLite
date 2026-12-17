@@ -1,32 +1,39 @@
-window.onload = ListadoProducto();
-
 $(document).ready(function () {
-    $("#txtBuscarCodigo").on("keyup", function () {
-        var codigo = $(this).val();
-        ListadoProducto(codigo);
+    const filtroInicial = $("#filtroStock").data("inicial");
+    if (filtroInicial) {
+        $("#filtroStock").val(filtroInicial);
+    }
+
+    ListadoProducto();
+
+    $("#txtBuscarCodigo, #txtBuscarDescripcion").on("keyup", function () {
+        ListadoProducto();
+    });
+
+    $("#filtroStock").on("change", function () {
+        ListadoProducto();
     });
 });
 
-$(document).ready(function () {
-    $("#txtBuscarDescripcion").on("keyup", function () {
-        let observacion = $(this).val();
-        ListadoProducto("", observacion); // Enviamos vacío en código y solo observación
-    });
-});
 
+    function ListadoProducto(codigo, observacion, filtroStock) {
+        codigo = codigo !== undefined ? codigo : $("#txtBuscarCodigo").val();
+        observacion = observacion !== undefined ? observacion : $("#txtBuscarDescripcion").val();
+        filtroStock = filtroStock !== undefined ? filtroStock : $("#filtroStock").val();
 
-    function ListadoProducto(codigo,observacion) {
         $.ajax({
             url: '../../Productos/ListadoProducto',
-            data: { codigo: codigo ,
-                observacion: observacion
-             },
+            data: {
+                codigo: codigo,
+                observacion: observacion,
+                filtroStock: filtroStock
+            },
             type: 'GET',
             dataType: 'json',
             success: function (listadoProducto) {
                 let productos = listadoProducto.productos; // Ahora accedemos correctamente a la lista
 
-                productos.sort((a, b) => parseInt(a.codigo) - parseInt(b.codigo));
+                productos.sort((a, b) => (a.codigo || "").localeCompare(b.codigo || "", undefined, { numeric: true, sensitivity: 'base' }));
             
                 $("#totalProductos").text("Total de productos registrados: " + productos.length);
             
@@ -43,7 +50,14 @@ $(document).ready(function () {
                 $.each(productos, function (index, producto) { // Usamos 'productos' en lugar de 'listadoProducto'
                     let claseEliminado = producto.eliminado ? 'table-danger' : '';
                     let descripcion = producto.eliminado ? `<del>${producto.descripcionstring}</del>` : producto.descripcionstring;
-                    let cantidad = producto.eliminado ? `<del>${producto.cantidad}</del>` : producto.cantidad;
+                    let cantidadHtml = producto.eliminado
+                        ? `<del>${producto.cantidad}</del>`
+                        : (producto.cantidad <= 0
+                            ? `<span class="badge bg-danger">0 (Sin stock)</span>`
+                            : (producto.cantidad < 2
+                                ? `<span class="badge bg-warning text-dark">${producto.cantidad} (Última)</span>`
+                                : producto.cantidad));
+                    let cantidad = cantidadHtml;
                     let precio = producto.eliminado ? `<del>${producto.precioCosto}</del>` : producto.precioCosto;
                     let precioVenta = producto.eliminado ? `<del>${producto.precioVenta}</del>` : producto.precioVenta;
                     let observacion = producto.observacion ? producto.observacion : "NO DEFINIDO";
@@ -121,7 +135,7 @@ function EliminarProducto(productoID) {
                     } else {
                         Swal.fire({
                             title: "Error",
-                            text: "No se pudo eliminar el producto.",
+                            text: respuesta.message || "No se pudo eliminar el producto.",
                             icon: "error"
                         });
                     }

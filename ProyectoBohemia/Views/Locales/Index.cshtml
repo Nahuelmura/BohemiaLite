@@ -1,0 +1,172 @@
+@model List<ProyectoBohemia.Models.Local>
+
+@{
+    ViewData["Title"] = "Gestión de Locales";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Admin.css" asp-append-version="true" />
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Locales Registrados</h2>
+        <button type="button" class="btn btn-primary" onclick="abrirModalNuevoLocal()">
+            <i class="fas fa-plus me-1"></i> Nuevo Local
+        </button>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Todavía no hay locales cargados. Creá el primero para empezar a asignar empleados.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Dirección</th>
+                        <th>Teléfono</th>
+                        <th>CUIT</th>
+                        <th>Fecha de Alta</th>
+                        <th class="text-center">Días del Mes</th>
+                        <th class="text-center">Empleados</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var local in Model)
+                    {
+                        var hoy = DateTime.Today;
+                        var fechaAlta = local.FechaAlta.Date;
+                        int diasTranscurridos = 0;
+                        int diasDelCiclo = DateTime.DaysInMonth(hoy.Year, hoy.Month);
+
+                        if (fechaAlta <= hoy)
+                        {
+                            int diaCorteActual = Math.Min(fechaAlta.Day, DateTime.DaysInMonth(hoy.Year, hoy.Month));
+                            var inicioCiclo = new DateTime(hoy.Year, hoy.Month, diaCorteActual);
+                            if (inicioCiclo > hoy)
+                            {
+                                var mesAnterior = hoy.AddMonths(-1);
+                                int diaCorteAnterior = Math.Min(fechaAlta.Day, DateTime.DaysInMonth(mesAnterior.Year, mesAnterior.Month));
+                                inicioCiclo = new DateTime(mesAnterior.Year, mesAnterior.Month, diaCorteAnterior);
+                                diasDelCiclo = DateTime.DaysInMonth(mesAnterior.Year, mesAnterior.Month);
+                            }
+                            diasTranscurridos = (hoy - inicioCiclo).Days;
+                        }
+
+                        var badgeDias = diasTranscurridos >= 25 ? "bg-warning text-dark" : "bg-info text-dark";
+
+                        <tr>
+                            <td class="fw-bold">@local.Nombre</td>
+                            <td>@(local.Direccion ?? "-")</td>
+                            <td>@(local.Telefono ?? "-")</td>
+                            <td>@(local.Cuit ?? "-")</td>
+                            <td>@local.FechaAlta.ToString("dd/MM/yyyy")</td>
+                            <td class="text-center">
+                                <span class="badge @badgeDias" title="Días transcurridos del ciclo mensual actual">
+                                    @diasTranscurridos / @diasDelCiclo días
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <a asp-controller="Usuarios" asp-action="Index" asp-route-localId="@local.LocalID"
+                                   class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-users me-1"></i> @local.Empleados.Count
+                                </a>
+                            </td>
+                            <td class="text-center">
+                                @if (local.Activo)
+                                {
+                                    <span class="badge bg-success">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Inactivo</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-controller="Usuarios" asp-action="Index"
+                                   asp-route-localId="@local.LocalID" asp-route-nuevo="true"
+                                   class="btn btn-sm btn-success me-1" title="Agregar empleado a este local">
+                                    <i class="fas fa-user-plus"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-warning me-1" title="Editar local"
+                                        data-id="@local.LocalID"
+                                        data-nombre="@local.Nombre"
+                                        data-direccion="@(local.Direccion ?? "")"
+                                        data-telefono="@(local.Telefono ?? "")"
+                                        data-cuit="@(local.Cuit ?? "")"
+                                        data-activo="@local.Activo.ToString().ToLower()"
+                                        onclick="abrirModalEditarLocal(this)">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm @(local.Activo ? "btn-outline-danger" : "btn-outline-success")"
+                                        title="@(local.Activo ? "Desactivar local" : "Activar local")"
+                                        onclick="toggleLocalActivo(@local.LocalID)">
+                                    <i class="fas @(local.Activo ? "fa-ban" : "fa-check")"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Modal Crear / Editar Local -->
+<div class="modal fade" id="LocalModal" tabindex="-1" aria-labelledby="localModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="formLocal">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="LocalID" name="LocalID" value="0" />
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title" id="localModalLabel">Nuevo Local</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="localNombre" class="form-label">Nombre del Local *</label>
+                        <input type="text" class="form-control" id="localNombre" name="Nombre" required maxlength="100" placeholder="Ej: Bohemia Centro" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="localDireccion" class="form-label">Dirección</label>
+                        <input type="text" class="form-control" id="localDireccion" name="Direccion" maxlength="200" placeholder="Ej: Av. Principal 123" />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="localTelefono" class="form-label">Teléfono</label>
+                            <input type="text" class="form-control" id="localTelefono" name="Telefono" maxlength="50" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="localCuit" class="form-label">CUIT</label>
+                            <input type="text" class="form-control" id="localCuit" name="Cuit" maxlength="30" />
+                        </div>
+                    </div>
+                    <div class="form-check d-none" id="contenedorLocalActivo">
+                        <input class="form-check-input" type="checkbox" id="localActivo" name="Activo" value="true" checked />
+                        <label class="form-check-label" for="localActivo">Local activo</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Locales.js" asp-append-version="true"></script>
+}

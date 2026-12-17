@@ -1,20 +1,15 @@
-﻿@page
+@page
 @model LoginModel
 
 @{
-    ViewData["Title"] = "Log in";
+    ViewData["Title"] = "Iniciar Sesión";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/Auth.css" asp-append-version="true" />
+}
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión - Bohemia</title>
-    <link rel="stylesheet" href="~/css/loguin.css" asp-append-version="true" />
-</head>
-<body class="Imagen_Loguin">
+<div class="Imagen_Loguin">
 
     <div class="container px-4 py-5 text-center text-lg-start my-5">
         <div class="row gx-lg-5 align-items-center mb-5">
@@ -47,22 +42,14 @@
                                 <label for="rememberMe" class="form-label">Recordarme</label>
                             </div>
 
-                            <button type="submit" class="btn btn-light btn-block">Inicio</button>
-
-                            <div class="text-center mt-3">
-                                <p>
-                                    <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Registrar nuevo usuario</a>
-                                </p>
-                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mt-2">Iniciar Sesión</button>
                         </form>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-</body>
-</html>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

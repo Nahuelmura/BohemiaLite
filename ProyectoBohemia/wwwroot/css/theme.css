@@ -1,0 +1,345 @@
+/* ==========================================================================
+   Bohemia - Sistema de Diseño Oscuro Moderno (Bootstrap 5.3)
+   ========================================================================== */
+
+:root {
+    --bg-body: #0e1013;
+    --bg-surface: #16191e;
+    --bg-elevated: #1e2229;
+    --bg-hover: #252a33;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text-main: #f1f3f5;
+    --text-muted: #9aa3ad;
+    --accent-gold: #f5b942;
+    --accent-gold-hover: #ffd166;
+    --accent-blue: #3b82f6;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+html {
+    font-size: 15px;
+    min-height: 100%;
+    position: relative;
+}
+
+body {
+    background-color: var(--bg-body) !important;
+    color: var(--text-main) !important;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    margin-bottom: 48px;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Tipografía de marca */
+.Textobohemia {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-main);
+}
+
+/* Navbar principal */
+.bohemia-navbar {
+    background: rgba(18, 21, 26, 0.92) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle) !important;
+    padding: 0.65rem 1.25rem;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.bohemia-navbar .navbar-brand {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--accent-gold) !important;
+    text-transform: uppercase;
+}
+
+.bohemia-navbar .nav-link {
+    color: #cfd6de !important;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bohemia-navbar .nav-link:hover,
+.bohemia-navbar .nav-link:focus {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.bohemia-navbar .nav-link.nav-superadmin {
+    color: var(--accent-gold) !important;
+}
+
+.bohemia-navbar .dropdown-menu {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    padding: 0.4rem;
+}
+
+.bohemia-navbar .dropdown-item {
+    color: var(--text-main);
+    border-radius: 8px;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.92rem;
+    transition: background-color 0.15s ease;
+}
+
+.bohemia-navbar .dropdown-item:hover {
+    background-color: var(--bg-hover);
+    color: var(--accent-gold);
+}
+
+/* Header de sección */
+.color_header {
+    background: linear-gradient(90deg, #161b24 0%, #1d2433 50%, #161b24 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.25rem;
+    text-align: center;
+}
+
+.color_header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ffffff !important;
+}
+
+/* Superficies / Cards / Paneles */
+.surface-card,
+.card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    color: var(--text-main);
+    box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+    background-color: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid var(--border-subtle);
+    font-weight: 600;
+}
+
+/* Formularios e Inputs oscuros */
+.form-label {
+    color: #cfd6de;
+    font-weight: 500;
+    font-size: 0.9rem;
+    margin-bottom: 0.35rem;
+}
+
+.form-control,
+.form-select {
+    background-color: var(--bg-elevated) !important;
+    border: 1px solid var(--border-strong) !important;
+    color: #ffffff !important;
+    border-radius: var(--radius-sm) !important;
+    padding: 0.55rem 0.85rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control::placeholder {
+    color: #7c8591 !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--accent-gold) !important;
+    box-shadow: 0 0 0 0.2rem rgba(245, 185, 66, 0.2) !important;
+    background-color: #232830 !important;
+    color: #ffffff !important;
+}
+
+.form-select option {
+    background-color: var(--bg-elevated);
+    color: #ffffff;
+}
+
+/* Tablas modernas */
+.table {
+    color: var(--text-main) !important;
+    border-color: var(--border-subtle) !important;
+    margin-bottom: 0;
+}
+
+.table > :not(caption) > * > * {
+    background-color: transparent;
+    color: var(--text-main);
+    border-bottom-color: var(--border-subtle);
+    padding: 0.75rem 0.85rem;
+    vertical-align: middle;
+}
+
+.table thead th {
+    background-color: #1c2028 !important;
+    color: #cfd6de !important;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border-strong) !important;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+.table-hover > tbody > tr:hover > * {
+    background-color: rgba(245, 185, 66, 0.07) !important;
+}
+
+.table-responsive {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
+}
+
+/* Modales oscuros */
+.modal-content {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: var(--radius-lg) !important;
+    color: var(--text-main) !important;
+    box-shadow: var(--shadow-md);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-subtle) !important;
+    background-color: #1b1f27 !important;
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border-subtle) !important;
+}
+
+.modal-title {
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+.btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Botones */
+.btn {
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #f5b942, #e09f24);
+    border: none;
+    color: #111317 !important;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #ffd166, #f5b942);
+    color: #111317 !important;
+    box-shadow: 0 4px 14px rgba(245, 185, 66, 0.35);
+}
+
+.btn-outline-dark {
+    color: var(--text-main) !important;
+    border-color: var(--border-strong) !important;
+}
+
+.btn-outline-dark:hover {
+    background-color: var(--accent-gold) !important;
+    border-color: var(--accent-gold) !important;
+    color: #111317 !important;
+}
+
+/* Botón flotante */
+.btn-flotante {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 58px;
+    height: 58px;
+    background: linear-gradient(135deg, #f5b942, #e09f24);
+    color: #111317;
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 8px 24px rgba(245, 185, 66, 0.35);
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1020;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-flotante:hover {
+    transform: scale(1.1);
+    box-shadow: 0 10px 28px rgba(245, 185, 66, 0.5);
+    color: #111317;
+}
+
+/* Alertas oscuras */
+.alert-info {
+    background-color: rgba(59, 130, 246, 0.14);
+    border-color: rgba(59, 130, 246, 0.35);
+    color: #cfe2ff;
+    border-radius: var(--radius-sm);
+}
+
+/* Scrollbar global */
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-body);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #343a46;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #4b5563;
+}
+
+/* Utilidades responsivas existentes */
+@media (max-width: 550px) {
+    .ocultar-en-550px {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .ocultar-en-768px,
+    .ocultar-en-movil {
+        display: none !important;
+    }
+}

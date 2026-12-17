@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,7 @@ using ProyectoBohemia.Models;
 
 namespace ProyectoBohemia.Controllers;
 
+[Authorize(Roles = Roles.AdminLocal)]
 public class InformeController : Controller
 {
     private readonly ILogger<InformeController> _logger;
@@ -129,6 +131,9 @@ gananciaTotalFecha = detalleventas.Sum(d => d.PrecioUnitario - (d.Productos.Prec
             var gananciaPorProducto = detalle.PrecioUnitario - detalle.Productos.PrecioCosto * detalle.Cantidad;  // ver con juan
 
 
+            var formaPagoDetalle = detalle.Forma_pago ?? detalle.Ventas.Forma_pago;
+            var formaPagoTexto = formaPagoDetalle.ToString().Replace("_", " ");
+
             ventaMostrar.ListadoDetalle.Add(new VistadetalleVenta
             {
 
@@ -141,13 +146,17 @@ gananciaTotalFecha = detalleventas.Sum(d => d.PrecioUnitario - (d.Productos.Prec
                 PrecioCostoProducto = detalle.Productos?.PrecioCosto ?? 0,
                 PrecioVentaProducto = detalle.Productos.PrecioVenta,
                 TotalVenta = calculoTotal,
-                GananciaProducto = gananciaPorProducto, // Asigna la ganancia de cada producto
-                // UsuarioID = detalle.UsuarioID,
-                // EmailUsuario = detalle.UsuarioID,
-
-
-
+                GananciaProducto = gananciaPorProducto,
+                Forma_pago = formaPagoDetalle,
+                Forma_pagostring = formaPagoTexto
             });
+
+            // Actualizar resumen de formas de pago usadas en esta venta (si hubo más de una, las lista)
+            var formasDistintas = ventaMostrar.ListadoDetalle
+                .Select(d => d.Forma_pagostring)
+                .Where(f => !string.IsNullOrWhiteSpace(f))
+                .Distinct();
+            ventaMostrar.Forma_pagostring = string.Join(" / ", formasDistintas);
 
 
 
@@ -210,14 +219,15 @@ gananciaTotalFecha = detalleventas.Sum(d => d.PrecioUnitario - (d.Productos.Prec
 public JsonResult ProductosMinimos()
 {
     var productosNoVendidos = _context.Productos
-        .Where(p => !_context.DetalleVentas.Any(dv => dv.ProductoID == p.ProductoID))
+        .Where(p => !p.Eliminado && !_context.DetalleVentas.Any(dv => dv.ProductoID == p.ProductoID))
+        .ToList()
         .Select(p => new
         {
             ProductoID = p.ProductoID,
             NombreProducto = p.Descripcion,
             DescripcionProducto = p.Descripcion.ToString(),
             CodigoProducto = p.Codigo,
-            FechaIngreso = p.FechaIngreso != null ? p.FechaIngreso.ToString("dd-MM-yyyy") : "SIN FECHA",
+            FechaIngreso = p.FechaIngreso.Year > 1 ? p.FechaIngreso.ToString("dd-MM-yyyy") : "SIN FECHA",
             CantidadVendida = 0,
             Observaciones = string.IsNullOrEmpty(p.Observacion) ? "NO DEFINIDO" : p.Observacion
         })
@@ -225,6 +235,8 @@ public JsonResult ProductosMinimos()
 
     var productosMenosVendidos = _context.DetalleVentas
         .Include(dv => dv.Productos)
+        .Where(dv => !dv.Productos.Eliminado)
+        .ToList()
         .GroupBy(dv => dv.ProductoID)
         .Select(g => new
         {
@@ -232,7 +244,7 @@ public JsonResult ProductosMinimos()
             NombreProducto = g.First().Productos.Descripcion,
             DescripcionProducto = g.First().Productos.Descripcion.ToString(),
             CodigoProducto = g.First().Productos.Codigo,
-            FechaIngreso = g.First().Productos.FechaIngreso != null ? g.First().Productos.FechaIngreso.ToString("dd-MM-yyyy") : "SIN FECHA",
+            FechaIngreso = g.First().Productos.FechaIngreso.Year > 1 ? g.First().Productos.FechaIngreso.ToString("dd-MM-yyyy") : "SIN FECHA",
             CantidadVendida = g.Sum(dv => dv.Cantidad),
             Observaciones = string.IsNullOrEmpty(g.First().Productos.Observacion) ? "NO DEFINIDO" : g.First().Productos.Observacion
         })
@@ -245,30 +257,25 @@ public JsonResult ProductosMinimos()
     return Json(resultado);
 }
 
-
-
-
-
 public JsonResult ProductosMasVendidos()
 {
     var productosMasVendidos = _context.DetalleVentas
         .Include(dv => dv.Productos)
+        .Where(dv => !dv.Productos.Eliminado)
+        .ToList()
         .GroupBy(dv => dv.ProductoID)
         .Select(g => new
         {
             ProductoID = g.Key,
             NombreProducto = g.First().Productos.Descripcion,
-          Observaciones = g.First().Productos.Observacion ?? "NO DEFINIDO",
+            Observaciones = string.IsNullOrEmpty(g.First().Productos.Observacion) ? "NO DEFINIDO" : g.First().Productos.Observacion,
             DescripcionProducto = g.First().Productos.Descripcion.ToString(),
             CodigoProducto = g.First().Productos.Codigo,
- CantidadVendida = g.Sum(dv => dv.Cantidad), // Suma la cantidad total vendida
-  FechaIngreso = g.First().Productos.FechaIngreso != null ? g.First().Productos.FechaIngreso.ToString("dd-MM-yyyy") : "SIN FECHA",
-
-
-
+            CantidadVendida = g.Sum(dv => dv.Cantidad),
+            FechaIngreso = g.First().Productos.FechaIngreso.Year > 1 ? g.First().Productos.FechaIngreso.ToString("dd-MM-yyyy") : "SIN FECHA"
         })
-        .OrderByDescending(p => p.CantidadVendida) // Ordena de mayor a menor (más vendidos primero)
-        .Take(10) // Solo los 5 más vendidos
+        .OrderByDescending(p => p.CantidadVendida)
+        .Take(10)
         .ToList();
 
     return Json(productosMasVendidos);

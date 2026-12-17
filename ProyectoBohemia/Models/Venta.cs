@@ -18,6 +18,10 @@ public class Venta
    public Forma_pago Forma_pago { get; set; } // es la forma con el que el local cobra la
 
    public string? UsuarioID { get; set; }
+   public int? LocalID { get; set; }
+   public virtual Local? Local { get; set; }
+   public int? ClienteID { get; set; }
+   public virtual Cliente? Cliente { get; set; }
    public ICollection<DetalleVenta> DetalleVentas { get; set; }
 
 }
@@ -25,19 +29,23 @@ public class Venta
 
 public enum Forma_pago
 {
-   Contado = 1,
-
-   Lista_financiacion,
-
-   Descuento_10,
-   Descuento_20,
-   Descuento_30,
-   Descuento_40,
-   Descuento_50,
-
-
-
-
+    Contado = 1,
+    Lista_financiacion = 2,
+    Descuento_10 = 3,
+    Descuento_15 = 4,
+    Descuento_20 = 5,
+    Descuento_25 = 6,
+    Descuento_30 = 7,
+    Descuento_35 = 8,
+    Descuento_40 = 9,
+    Descuento_45 = 10,
+    Descuento_50 = 11,
+    Descuento_55 = 12,
+    Descuento_60 = 13,
+    Descuento_70 = 14,
+    Descuento_80 = 15, 
+    Descuento_90 = 16,
+    Descuento_100 = 17
 }
 
 public class VentaVistaInforme

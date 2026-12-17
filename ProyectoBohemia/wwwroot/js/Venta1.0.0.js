@@ -1,4 +1,18 @@
-window.onload = ListadoDetalleVenta();
+$(document).ready(function () {
+    ListadoDetalleVenta();
+});
+
+// Toggle del dropdown de clientes para Cuenta Corriente
+function toggleClienteDropdown() {
+    let checked = document.getElementById('esCuentaCorriente').checked;
+    let div = document.getElementById('divClienteSelect');
+    if (checked) {
+        div.style.display = 'block';
+    } else {
+        div.style.display = 'none';
+        $('#ClienteSelect').val('0'); // Resetear selección
+    }
+}
 
 
 $(document).ready(function () {
@@ -16,7 +30,7 @@ function ListadoDetalleVenta() {
     $.ajax(
         {
 
-            url: '../../Venta/ListadoDetalleVenta',
+            url: '/Venta/ListadoDetalleVenta',
             data: { codigo: codigobuscarVenta, fecha: fechabuscarventa, Descripcionbuscarventa: descripcionbuscarventa || "0" },
             type: 'POST',
             dataType: 'json',
@@ -42,7 +56,7 @@ function ListadoDetalleVenta() {
                         <td>${observacion}</td> 
                         <td class="ocultar-en-768px">${ventas.fecha_Venta_string}</td>
                         <td> $ ${  ventas.precioUnitario}</td>
-                    <td style="${claseCantidad}" class="ocultar-en-768px">${ventas.cantidad}</td>
+                    <td ${claseCantidad} class="ocultar-en-768px">${ventas.cantidad}</td>
                         <td ${claseTotal} class="ocultar-en-768px">$ ${ventas.total}</td> 
                           <td class="ocultar-en-768px">${ventas.forma_pagostring}</td>
                      
@@ -61,70 +75,125 @@ function ListadoDetalleVenta() {
     )
 }
 
-// Definir la variable en el ámbito global
-let formaPagoCambiado = false;
+// // Definir la variable en el ámbito global
+// let formaPagoCambiado = false;
 
-$(document).ready(function () {
-    $("#Forma_pago").one("change", function () {
-        if (!formaPagoCambiado) {
-            formaPagoCambiado = true;
-            $(this).prop("disabled", true);
-        }
-    });
-});
+// $(document).ready(function () {
+//     $("#Forma_pago").one("change", function () {
+//         if (!formaPagoCambiado) {
+//             formaPagoCambiado = true;
+//             $(this).prop("disabled", true);
+//         }
+//     });
+// });
 
-// Cuando se cierra el modal, se habilita el select y se reinicia su valor
-$('#DetalleModal').on('hidden.bs.modal', function () {
-    const select = $("#Forma_pago");
-    select.prop("disabled", false);
-    select.prop("selectedIndex", 0); // Esto vuelve al primer valor
-    formaPagoCambiado = false;
+// // Cuando se cierra el modal, se habilita el select y se reinicia su valor
+// $('#DetalleModal').on('hidden.bs.modal', function () {
+//     const select = $("#Forma_pago");
+//     select.prop("disabled", false);
+//     select.prop("selectedIndex", 0); // Esto vuelve al primer valor
+//     formaPagoCambiado = false;
 
-    // Permitir que vuelva a deshabilitarse al cambiar (reiniciar one)
-    select.off("change").one("change", function () {
-        if (!formaPagoCambiado) {
-            formaPagoCambiado = true;
-            $(this).prop("disabled", true);
-        }
-    });
-});
+//     // Permitir que vuelva a deshabilitarse al cambiar (reiniciar one)
+//     select.off("change").one("change", function () {
+//         if (!formaPagoCambiado) {
+//             formaPagoCambiado = true;
+//             $(this).prop("disabled", true);
+//         }
+//     });
+// });
 
-function obtenerPorcentajeDescuentoPorValor(formaVal) {
+// function obtenerPorcentajeDescuentoPorValor(formaVal) {
+//     switch (parseInt(formaVal, 10)) {
+//         case 1: // Contado
+//         case 3: // Descuento_10
+//             return 0.10;
+//         case 2: // financiacion
+//             return 0.00;
+//         case 4: return 0.20; // Descuento_20
+//         case 5: return 0.30;
+//         case 6: return 0.40;
+//         case 7: return 0.50;
+//         default: return 0.00;
+//     }
+// }
+
+// function actualizarTotalConDescuento() {
+//     let cantidad = parseInt($("#cantidad").val(), 10) || 0;
+//     let precio = parseFloat($("#precioUnitario").val().replace(",", ".")) || 0;
+//     let formaVal = $("#Forma_pago").val();
+
+//     let porcentaje = obtenerPorcentajeDescuentoPorValor(formaVal);
+//     let totalFinal = cantidad * precio * (1 - porcentaje);
+
+//     $("#totalConDescuento").val(totalFinal.toFixed(2));
+// }
+
+// $(document).ready(function () {
+    
+//     $("#Forma_pago").on("change", actualizarTotalConDescuento);
+//     $("#cantidad").on("input", actualizarTotalConDescuento);
+
+//     $("#CodigoProducto").on("blur", function () {
+      
+//         actualizarTotalConDescuento();
+//     });
+// });
+
+
+    // Función para obtener el porcentaje de descuento según la forma de pago
+ function obtenerPorcentajeDescuentoPorValor(formaVal) {
     switch (parseInt(formaVal, 10)) {
-        case 1: // Contado
-        case 3: // Descuento_10
+        case 1:  // Contado
+        case 3:  // Descuento_10
             return 0.10;
-        case 2: // financiacion
+        case 2:  // Lista_financiacion
             return 0.00;
-        case 4: return 0.20; // Descuento_20
-        case 5: return 0.30;
-        case 6: return 0.40;
-        case 7: return 0.50;
+        case 4:  return 0.15; 
+        case 5:  return 0.20; 
+        case 6:  return 0.25; 
+        case 7:  return 0.30; 
+        case 8:  return 0.35; 
+        case 9:  return 0.40; 
+        case 10: return 0.45; 
+        case 11: return 0.50; 
+        case 12: return 0.55; 
+        case 13: return 0.60; 
+        case 14: return 0.70; 
+        case 15: return 0.80; 
+        case 16: return 0.90; 
+        case 17: return 1.00; 
         default: return 0.00;
     }
 }
+    // Función que calcula el total con descuento
+    function actualizarTotalConDescuento() {
+        let cantidad = parseInt($("#cantidad").val(), 10) || 0;
+        let precio = parseFloat(($("#precioUnitario").val() || "").toString().replace(",", ".")) || 0;
+        let formaVal = $("#Forma_pago").val();
 
-function actualizarTotalConDescuento() {
-    let cantidad = parseInt($("#cantidad").val(), 10) || 0;
-    let precio = parseFloat($("#precioUnitario").val().replace(",", ".")) || 0;
-    let formaVal = $("#Forma_pago").val();
+        let porcentaje = obtenerPorcentajeDescuentoPorValor(formaVal);
+        let totalFinal = cantidad * precio * (1 - porcentaje);
 
-    let porcentaje = obtenerPorcentajeDescuentoPorValor(formaVal);
-    let totalFinal = cantidad * precio * (1 - porcentaje);
+        $("#totalConDescuento").val(totalFinal.toFixed(2));
+    }
 
-    $("#totalConDescuento").val(totalFinal.toFixed(2));
-}
+    $(document).ready(function () {
+        // Permitir múltiples cambios de forma de pago
+        $("#Forma_pago").on("change", actualizarTotalConDescuento);
 
-$(document).ready(function () {
-    
-    $("#Forma_pago").on("change", actualizarTotalConDescuento);
-    $("#cantidad").on("input", actualizarTotalConDescuento);
+        // También se actualiza el total cuando cambia la cantidad
+        $("#cantidad").on("input", actualizarTotalConDescuento);
 
-    $("#CodigoProducto").on("blur", function () {
-      
-        actualizarTotalConDescuento();
+        // También cuando se completa el código del producto
+        $("#CodigoProducto").on("blur", actualizarTotalConDescuento);
     });
-});
+
+    // Reiniciar select cuando se cierra el modal (opcional)
+    $('#DetalleModal').on('hidden.bs.modal', function () {
+        const select = $("#Forma_pago");
+        select.prop("selectedIndex", 0); // Esto vuelve al primer valor
+    });
 
 
 
@@ -157,7 +226,7 @@ $(document).ready(function () {
 
         if (codigo.trim() !== "") {
             $.ajax({
-                url: '../../Venta/ObtenerProductoInfo',
+                url: '/Venta/ObtenerProductoInfo',
                 type: 'GET',
                 dataType: 'json',
                 data: { codigoProducto: codigo },
@@ -167,6 +236,7 @@ $(document).ready(function () {
                         $("#stockdisponible").val(response.stock); // Asignar stock disponible
                         $("#descripcion").val(response.descripcionProducto);
                         $("#Observacion").val(response.observacion);
+                        actualizarTotalConDescuento();
                     } else {
                         $("#precioUnitario").val(""); // Limpiar si no existe
                         $("#stockdisponible").val(""); // Limpiar si no existe
@@ -195,7 +265,7 @@ $(document).ready(function () {
 
         if (texto.trim() !== "") {
             $.ajax({
-                url: '../../Venta/BuscarPorObservacion',
+                url: '/Venta/BuscarPorObservacion',
                 type: 'GET',
                 data: { texto },
                 success: function (response) {
@@ -237,7 +307,7 @@ $(document).ready(function () {
 
         // Llamar a método que trae datos del producto por ID
         $.ajax({
-            url: '../../Venta/ObtenerProductoPorID',
+            url: '/Venta/ObtenerProductoPorID',
             type: 'GET',
             data: { id: productoID },
             success: function (response) {
@@ -246,6 +316,7 @@ $(document).ready(function () {
                     $("#stockdisponible").val(response.stock);
                     $("#descripcion").val(response.descripcionProducto);
                     $("#CodigoProducto").val(response.codigo);
+                    actualizarTotalConDescuento();
                 } else {
                     alert(response.message);
                 }
@@ -269,25 +340,30 @@ $(document).ready(function () {
 let detallesVenta = [];
 
 function AgregarProductoTemporal() {
-    let codigoProducto = $("#CodigoProducto").val().toUpperCase();
-    let cantidad = parseInt($("#cantidad").val());
-    let precioUnitario = parseFloat($("#precioUnitario").val());
+    let codigoProducto = ($("#CodigoProducto").val() || "").trim().toUpperCase();
+    let cantidad = parseInt($("#cantidad").val(), 10);
+    let precioUnitario = parseFloat(($("#precioUnitario").val() || "").toString().replace(",", "."));
     let descripcion = $("#descripcion").val();
     let observacion = $("#Observacion").val() || "No definido";
-    let stockDisponible = parseInt($("#stockdisponible").val());
+    let stockDisponible = parseInt($("#stockdisponible").val(), 10) || 0;
     let forma_Pago = $("#Forma_pago option:selected").text();
-    let totalConDescuento = parseFloat($("#totalConDescuento").val()) || 0; 
+    let forma_Pago_Valor = parseInt($("#Forma_pago").val(), 10) || 1;
+    let totalConDescuento = parseFloat(($("#totalConDescuento").val() || "").toString().replace(",", ".")) || 0;
 
-    if (!codigoProducto || isNaN(cantidad) || isNaN(precioUnitario)) {
-        alert("Ingrese datos válidos");
+    if (!codigoProducto || isNaN(cantidad) || cantidad <= 0 || isNaN(precioUnitario)) {
+        Swal.fire({ icon: 'warning', title: 'Datos inválidos', text: 'Ingresá un producto y una cantidad mayor a 0.' });
         return;
     }
 
-    if (cantidad > stockDisponible) {
+    let yaEnCarrito = detallesVenta
+        .filter(item => item.codigoProducto === codigoProducto)
+        .reduce((sum, item) => sum + item.cantidad, 0);
+
+    if (cantidad + yaEnCarrito > stockDisponible) {
         Swal.fire({
             icon: 'warning',
             title: 'Stock insuficiente',
-            text: `Tienes ${stockDisponible} unidades disponibles.`
+            text: `Tienes ${stockDisponible} unidades disponibles (ya agregaste ${yaEnCarrito}).`
         });
         return;
     }
@@ -299,6 +375,7 @@ function AgregarProductoTemporal() {
         precioUnitario: precioUnitario,
         descripcion: descripcion,
         forma_Pago: forma_Pago,
+        forma_Pago_Valor: forma_Pago_Valor,
         totalConDescuento: totalConDescuento
     });
 
@@ -370,83 +447,116 @@ function GuardarVenta() {
     let total = detallesVenta.reduce((sum, prod) => sum + parseFloat(prod.totalConDescuento), 0);
     let usuarioID = $("#UserId").val().trim(); // Asegura que no esté vacío
     let formaPagoSeleccionada = $("#Forma_pago").val(); // 
+    let esCuentaCorriente = $("#esCuentaCorriente").is(":checked");
+    let clienteId = esCuentaCorriente ? ($("#ClienteSelect").val() || "0") : "0";
+
+    // Validar que se seleccionó un cliente si es cuenta corriente
+    if (esCuentaCorriente && (clienteId === "0" || clienteId === "")) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Cliente requerido',
+            text: 'Seleccioná un cliente para la cuenta corriente.',
+            confirmButtonText: 'Entendido'
+        });
+        return;
+    }
+
     if (!usuarioID) {
         alert("Error: Usuario no identificado.");
         return;
     }
 
     $.ajax({
-        url: '../../Venta/GuardarVenta',
+        url: '/Venta/GuardarVenta',
         type: 'POST',
         dataType: 'json',
-        data: { fecha_venta: fecha_venta, total: total, usuarioID: usuarioID, Forma_pago: formaPagoSeleccionada, },
+        data: { fecha_venta: fecha_venta, total: total, usuarioID: usuarioID, Forma_pago: formaPagoSeleccionada, clienteId: clienteId },
         success: function (response) {
             if (response.success) {
                 let ventaId = response.ventaId;
                 GuardarDetallesVenta(ventaId);
             } else {
-                alert(response.message);
+                Swal.fire({ icon: 'error', title: 'Error', text: response.message });
             }
-            $('#DetalleModal').modal('hide');
         },
         error: function () {
-            alert("Error al guardar la venta");
+            Swal.fire({ icon: 'error', title: 'Error', text: 'Error al guardar la venta.' });
         }
     });
-    GenerarPDF()
 }
 
-function GuardarDetallesVenta(ventaId) {
-    let usuarioID = $("#UserId").val().trim(); // Asegura que no esté vacío
-    
-
-
+async function GuardarDetallesVenta(ventaId) {
+    let usuarioID = $("#UserId").val().trim();
 
     if (!usuarioID) {
         alert("Error: Usuario no identificado.");
         return;
     }
-    detallesVenta.forEach(producto => {
-        $.ajax({
-            url: '../../Venta/GuardarDetalleVenta',
-            type: 'POST',
-            dataType: 'json',
-            data: {
-                ventaId: ventaId,
-                codigoProducto: producto.codigoProducto,
-                cantidad: producto.cantidad,
-                precioUnitario: producto.totalConDescuento,
 
-                usuarioID: usuarioID
-            },
-            success: function (response) {
-                if (!response.success) {
-                    alert(response.message);
+    const errores = [];
+
+    try {
+        // Guardar secuencialmente para evitar conflictos de stock si se repite un mismo producto
+        for (const producto of detallesVenta) {
+            const res = await $.ajax({
+                url: '/Venta/GuardarDetalleVenta',
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    ventaId: ventaId,
+                    codigoProducto: producto.codigoProducto,
+                    cantidad: producto.cantidad,
+                    precioUnitario: producto.totalConDescuento,
+                    forma_pago: producto.forma_Pago_Valor,
+                    usuarioID: usuarioID
                 }
-                ListadoDetalleVenta();
+            });
 
-            },
-            error: function () {
-                alert("Error al guardar un detalle de venta");
+            if (!res.success) {
+                errores.push(res.message || `Error en producto ${producto.codigoProducto}`);
             }
-
+        }
+    } catch (err) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Ocurrió un error al guardar los detalles de la venta.'
         });
-    });
+        return;
+    }
+
+    if (errores.length > 0) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Atención',
+            text: 'Algunos productos no se pudieron guardar: ' + errores.join(' | ')
+        });
+        return;
+    }
+
+    try {
+        GenerarPDF();
+    } catch (pdfErr) {
+        console.error("Error al generar PDF:", pdfErr);
+    }
+
+    detallesVenta = [];
+    $("#detalleVentaTabla").empty();
+    limpiarCampos();
+    const modalEl = document.getElementById('DetalleModal');
+    if (modalEl) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+    }
 
     Swal.fire({
         icon: 'success',
         title: '¡Éxito!',
         text: 'Venta y detalles guardados correctamente',
-        confirmButtonText: 'Aceptar'
-        
-    });
-    setTimeout(() => {
+        timer: 1500,
+        showConfirmButton: false
+    }).then(() => {
         location.reload();
-    }, 2000); // 2 segundos de espera antes de recargar
-
-    detallesVenta = []; // Limpiar productos en memoria
-    $("#detalleVentaTabla").empty();
-    $("#DetalleModal").modal('hide'); // Cerrar modal
+    });
 }
 function GenerarPDF() {
     const { jsPDF } = window.jspdf;
@@ -552,6 +662,7 @@ function GenerarPDF() {
 function EliminarProducto(index) {
     detallesVenta.splice(index, 1);
     ActualizarTabla();
+    ActualizarTotalCompra();
 }
 
 function limpiarCamposVistaTemporal() {
@@ -560,7 +671,6 @@ function limpiarCamposVistaTemporal() {
     $("#cantidad").val("");
     $("#descripcion").val("");
     $("#stockdisponible").val("");
-    $("#Observacion").val("");
     $("#Observacion").val("");
     $("#precioUnitario").val("");
     $("#VentaID").val("");
